@@ -1,0 +1,293 @@
+/* 一张节目单 · 814 放映台 */
+#shows .sh-line{display:flex;align-items:center;gap:1.2em;margin:0 0 1.15em;color:#ffda98;font-size:clamp(14px,1.15vw,19px);letter-spacing:.09em}
+#shows .sh-line .sh-track{margin:0;flex:1;background:#ffe1a423;height:5px}
+#shows .sh-line i{background:linear-gradient(90deg,#cf5928,#ffd286);border-radius:9px}
+#shows .sh-line strong{font:700 1.1em/1.3 Arial;font-variant-numeric:tabular-nums}
+.cueSheep{position:absolute;top:-2.3cqh;right:-1.3cqw;transform:rotate(10deg)}
+.cueSheep .cameo{width:min(7.5cqw,13.4cqh);box-shadow:0 0 0 .18cqw #fff6bf,0 0 0 .48cqw #8a2026,0 0 0 .59cqw #efbd60,0 .5cqw 1cqw #450b14}
+.sh-motion .cueSheep{animation:cueWave 3.25s infinite ease-in-out}
+@keyframes cueWave{50%{transform:translateY(-.52cqw) rotate(-3deg)}}
+.reelBadge{width:1.48em;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1.5px 1px #5d062d66)}
+.blind .reelBadge{position:absolute;width:min(24%,3.92dvh);top:9%;right:8.5%;transform:rotate(12deg) translateZ(2px);pointer-events:none;filter:drop-shadow(0 2px 2px #730b24)}
+.reelLegend{font-size:.88em;letter-spacing:.045em;color:#ffe398;display:inline-flex;align-items:center;gap:.48em;font-variant-numeric:tabular-nums}
+#games .boardCommands{max-width:98vw}
+#games .boardCommands .action{font-size:1.04em}
+#games .boardCommands button{min-width:8.6em}
+.onAir .demoScreen::before,.onAir .demoScreen::after{display:none}
+.onAir .demoScreen{background:#210616}
+.onAir .movie{height:100%}
+.reelPicture,.reelWash,.reelFrame,.reelFrame video{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.reelPicture{isolation:isolate;container-type:size;background:#250713;color:#ffefc9;user-select:none}
+.reelWash{inset:-15%;width:130%;height:130%;background:linear-gradient(165deg,#5c061585,#360b1f6b 54%,#140510bb),var(--still) center/cover;filter:blur(24px) saturate(.92)}
+.reelWash:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,#22031ac9)}
+.reelFrame video{object-fit:contain;pointer-events:none}
+.filmPerfs{position:absolute;left:1.6%;width:1.5%;top:-4%;height:108%;opacity:.38;background:radial-gradient(ellipse at center,#ffe4aa 45%,transparent 56%) 0 0/100% 3.6cqh;animation:perf 2s linear infinite}
+.filmPerfs.end{left:auto;right:1.6%;animation-direction:reverse}
+@keyframes perf{to{background-position:0 3.6cqh}}
+.reelPicture:not(.playing) .filmPerfs,.lite .filmPerfs{animation-play-state:paused}
+.upright:before,.upright:after{content:"";position:absolute;width:1px;height:100%;left:calc(50% - 50cqh * var(--ratio));background:linear-gradient(to bottom,transparent,#ffcf6c 30%,#ffecc1,transparent);z-index:1;box-shadow:0 0 24px 1px #ffc4678c}
+.upright:after{left:calc(50% + 50cqh * var(--ratio))}
+.reelNo,.reelReadout,.tapReel,.holdQuestion,.reelError{position:absolute;display:flex;align-items:center;gap:.54em;z-index:2;pointer-events:none;text-shadow:0 1px #430613}
+.reelNo,.reelReadout{font:700 clamp(12px,2.4cqw,22px)/1.4 Arial,sans-serif;background:#220613a8;padding:.39em .74em;border:1px solid #ffcf7654;border-radius:10em;font-variant-numeric:tabular-nums}
+.reelNo{left:4.2%;top:3.8%}
+.reelReadout{bottom:4%;left:4.2%;font-size:clamp(11px,2.12cqw,19px);gap:.3em}
+.playing .reelReadout,.gate .reelReadout,.ended .reelReadout{opacity:0;transition:opacity .2s}
+.reelPicture.playing:hover .reelReadout{opacity:1}
+.tapReel{width:clamp(50px,13cqw,96px);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);justify-content:center;background:#480d1fa6;border:2px solid #ffedb4;border-radius:50%;box-shadow:0 7px 35px #38061773,inset 0 0 25px #ffb4573d;backdrop-filter:blur(5px)}
+.tapReel .ico{width:44%;height:44%;margin-left:7%;fill:currentColor}
+.holdQuestion,.reelError{left:50%;bottom:5%;width:max-content;max-width:94%;transform:translateX(-50%);justify-content:center;gap:.7em;border-radius:1.6em;padding:.55em 1.1em;background:#350718ec;color:#fff1cc;border:1px solid #ffdc98;box-shadow:0 3px 20px #28051280;font:700 clamp(14px,3cqw,32px)/1.45 "Microsoft YaHei",sans-serif;animation:reelIn .29s both}
+.holdQuestion button{pointer-events:auto;background:#ffde8a;color:#650c1e;border-radius:1.8em;padding:.28em .68em;white-space:nowrap;font-size:.85em}
+.holdQuestion button:hover{background:#fff1c1}
+.holdQuestion.reelDone{font-size:clamp(13px,2.45cqw,27px);border:1px solid #ffdd8d70}
+.reelError{color:#fff2f2;text-align:center;font-size:clamp(13px,2cqw,18px)}
+@keyframes reelIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.reelProgress{position:absolute;inset:auto 0 0;height:5px;background:#1b031852;z-index:3}
+.reelProgress i{display:block;height:100%;background:linear-gradient(90deg,#ffaf39,#ffe8a3);transform-origin:left;box-shadow:0 -2px 14px #ff9f24c2}
+.reelProgress b{position:absolute;top:-3px;width:4px;height:8px;background:white;box-shadow:0 0 8px #43052485}
+.filmNote{padding:.72em 1em .8em;border:1px solid #ffcc8759;background:linear-gradient(110deg,#5b051e8f,#84163652);border-radius:.72em;box-shadow:inset 0 1px #ffd09814}
+.filmNote b{display:block;color:#ffc67d;font-size:.76em;letter-spacing:.14em;line-height:1.48}
+.filmNote strong{display:block;margin:.23em 0 0;color:#fff1c7;font-size:1.07em;line-height:1.5}
+.filmNote p{font-size:.83em;margin:.35em 0 0;color:#ffdbb8;line-height:1.55}
+.filmNote.waitingCue{border-color:#ffd37e;background:linear-gradient(110deg,#b43120,#811229);animation:cueSpot 1.8s ease-in-out infinite alternate}
+@keyframes cueSpot{to{box-shadow:0 0 22px #ffa65855,inset 0 0 24px #ffe48414}}
+.audioCue{color:#ffdaa1;font-size:.85em}
+#games .onAir .taskActions{gap:1.2em}
+.onAir .taskActions .action{min-width:7.26em}
+.onAir .taskActions .plainB{font-size:.94em}
+#games .onAir .prompt{gap:clamp(9px,1.74dvh,33px)}
+#games .onAir .gRule{line-height:1.65}
+#games .onAir .movieBar .moviePlay{white-space:nowrap}
+#games .onAir .movieBar .tool{flex-shrink:0}
+#games .onAir.zoomed .movie{max-width:100%;height:100%}
+#games .onAir.zoomed .reelPicture .reelNo{display:none}
+:is(.watch,.clean) .onAir.zoomed{inset:0;position:absolute;padding:0!important}
+:is(.watch,.clean) .onAir.zoomed .taskBody,:is(.watch,.clean) .onAir.zoomed .movie{max-width:none;width:100%;height:100%}
+:is(.watch,.clean) .onAir.zoomed .demoScreen{border:none;box-shadow:none;border-radius:0}
+:is(.watch,.clean) .reelPicture.playing .reelProgress{opacity:.65}
+:is(.watch,.clean) .onAir .movie{height:100%}
+:is(.watch,.clean) .filmNote strong{font-size:1.2em}
+#bridge{top:var(--rail);background:#170610}
+.reelBridge{position:absolute;inset:0;display:flex;flex-direction:column}
+.bridgeWindow{position:relative;flex:1;min-height:0;background:#170610}
+.bridgeWindow .reelPicture{background:#16050e}
+.bridgeWindow .reelWash{opacity:.7}
+.bridgeWindow .reelReadout{font-size:16px}
+.bridgeWindow .tapReel{display:none}
+.bridgeTools{display:flex;align-items:center;gap:1.02em;padding:1.6dvh 4vw 1.95dvh;background:linear-gradient(100deg,#500819,#330515);font-size:clamp(15px,1.24vw,25px)}
+.bridgeTools span{display:flex;gap:.7em;align-items:center;margin-right:auto;color:#ffdf95;font-weight:700}
+.bridgeQuestion{position:absolute;top:12%;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;border-radius:2em;background:#350814dd;border:1px solid #f7c164ad;padding:.52em 1.4em;font:700 clamp(18px,2.8vw,60px)/1.42 var(--serif);box-shadow:0 8px 40px #4c021b8f;animation:reelIn .4s both}
+
+/* 主持人影片架 */
+#panel.directorB{width:min(950px,95vw)}
+.libraryIntro,.resetReel,.roundHelp{display:flex;gap:12px 17px;align-items:center;flex-wrap:wrap;line-height:1.6;color:#ffdfbc;font-size:15px}
+.libraryIntro b,.roundHelp b{color:#ffdf8c;font-size:1.07em}
+.libraryIntro p{margin:0}
+.resetReel{background:#460816a8;padding:10px 16px;border-radius:10px;justify-content:space-between;margin-bottom:15px}
+.resetReel span{font-weight:700;color:#ffdc8b}
+.stockShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px 14px}
+.stockTitle{font:700 18px/1.35 var(--serif);color:#ffe3ae;margin:1.14em 0 .6em}
+.stockTitle small{color:#ffc785;font:500 14px/1.5 "Microsoft YaHei",sans-serif}
+.stockItem{text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;padding:6px 6px 9px;border:1px solid #ffcb7642;background:#29061257;border-radius:12px;transition:.19s}
+.stockItem:hover,.stockItem:focus-visible{transform:translateY(-2px);background:#8a1d26;border-color:#ffdd95}
+.stockThumb{aspect-ratio:2/1;display:flex;position:relative;border-radius:7px;overflow:hidden;background:linear-gradient(140deg,#531123,#210916);margin-bottom:5px}
+.stockThumb img{height:100%;width:100%;min-width:0;object-fit:contain}
+.stockThumb.dualReel img{width:50%}
+.stockThumb span,.stockThumb i{position:absolute;top:6px;padding:.15em .5em;border-radius:5px;color:#ffefb6;background:#280411c9;font:700 13px/1.5 Arial}
+.stockThumb span{left:6px}
+.stockThumb i{right:6px;background:#e4b555;color:#591425;font-size:12px}
+.stockItem strong,.stockItem small{padding-left:5px;color:#ffe7bd;font-size:15px;line-height:1.4}
+.stockItem small{color:#efb98b;font-size:13px}
+.roundHelp{padding:14px 9px 0;gap:3px 16px}
+.roundHelp b{width:100%}
+.openBox:before{content:"";position:absolute;inset:-24% -3%;background:conic-gradient(from 145deg at 50% 0%,transparent 0deg,#ffbd3d12 9deg,#ffedac52 36deg,#ffcd4c19 65deg,transparent 70deg);filter:blur(12px);mix-blend-mode:screen;pointer-events:none;animation:boxBeam 1s ease-out both}
+.openBox canvas{isolation:isolate}
+@keyframes boxBeam{from{opacity:0;transform:scaleX(.25)}to{opacity:1;transform:scaleX(1)}}
+@media(max-width:1000px){
+ #games .boardCommands{gap:1.6vw}
+ #games .boardCommands button{min-width:0;padding-inline:1.2em}
+ #games .onAir .taskActions{gap:.83em}
+ .taskActions .plainB{font-size:.92em}
+ .filmNote{padding:.56em .75em}
+}
+@media(max-width:780px),(max-aspect-ratio:19/20){
+ #games .boardCommands{flex-wrap:wrap;gap:.8em 1.5vw}
+ #games .boardCommands button{font-size:clamp(13px,3.32vw,17px);padding-inline:2vw;min-width:0}
+ #games .boardCommands button .ico{display:none}
+ .blind .reelBadge{width:23%;right:2%;top:6%}
+ .bLead .reelLegend{font-size:.87em}
+ #games .onAir .movie{height:auto}
+ #games .onAir .demoScreen{height:clamp(204px,68vw,36dvh)}
+ #games .onAir .prompt{gap:1.17dvh}
+ #games .onAir .filmNote{font-size:.91em;padding:.52em .89em}
+ .filmNote b,.filmNote strong{display:inline;margin-right:.7em}
+ .filmNote b{letter-spacing:.04em;font-size:.89em}
+ .filmNote p{font-size:.94em;margin-top:.09em}
+ #games .onAir .gRule{line-height:1.55}
+ #games .onAir .taskActions{gap:.75em;justify-content:flex-start}
+ #games .onAir .taskActions .action{font-size:1em;min-width:0}
+ #games .onAir.zoomed .demoScreen{height:calc(100dvh - var(--rail) - 15dvh)}
+ :is(.clean,.watch) #games .onAir.zoomed .demoScreen{height:100dvh}
+ .bridgeTools{justify-content:center;flex-wrap:wrap;gap:1.7vw;font-size:14px;padding:12px 2.3vw}
+ .bridgeTools span{width:100%;justify-content:center;margin:0 0 4px}
+ .bridgeTools button{padding:.53em 1em}
+ #panel.directorB .bTabs button{font-size:14px}
+}
+@media(max-width:550px){
+ #games .boardCommands button{padding:.65em 2vw}
+ #games .boardCommands button .ico{display:none}
+ #games .boardCommands{width:100%;gap:1.2vw}
+ #games .bLead{font-size:clamp(12px,3.45vw,16px);gap:.58em}
+ #games .bLead:before,#games .bLead:after{display:none}
+ .stockShelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stockItem strong{font-size:14px}
+ .stockItem small{font-size:12px}
+ .bTabs button{flex:1 0 39%}
+ .libraryIntro{gap:2px;font-size:14px}
+ .roundHelp{font-size:14px}
+ .stockThumb{aspect-ratio:1.6}
+ .bridgeTools button{padding:.55em .78em;font-size:13px;gap:.4em}
+ #games .taskId{gap:.52em}
+ #games .onAir .movieRate select{width:6.3em}
+ #games .onAir.zoomed .movieBar .moviePlay .ico,.bridgeTools button .ico{display:none}
+ .onAir .taskActions button{font-size:14px}
+ .holdQuestion{font-size:13px;padding:.44em .8em;gap:.37em}
+}
+@media(max-width:369px){
+ #games .boardCommands button{font-size:12px;padding:.56em 1.8vw}
+ #games .onAir .movieBar .moviePlay{font-size:13px;padding-inline:.48em}
+ .onAir .taskActions .plainB{font-size:13px}
+}
+@media (max-height:500px) and (min-aspect-ratio:7/5){
+ #games .onAir .movie{height:100%}
+ #games .onAir .demoScreen{flex:1;height:auto}
+ #games .onAir .prompt{gap:1.1dvh}
+ #games .onAir .filmNote{font-size:13px;padding:.45em .71em}
+ .onAir .filmNote p{display:none}
+ #games .onAir .filmNote b{display:inline;margin-right:.58em}
+ .movieBar .moviePlay{min-width:0}
+ #games .onAir .taskActions{gap:.54em}
+ #games .onAir .taskActions button{font-size:13px}
+ #games .boardCommands button{min-height:30px;font-size:13px;padding:.4em 1em}
+ .bridgeTools{flex-wrap:nowrap;font-size:13px;padding:5px 2vw}
+ .bridgeTools span{width:auto;margin-right:auto}
+ .bridgeTools button{padding:.35em .78em}
+}
+@media(prefers-reduced-motion:reduce){
+ .filmPerfs,.cueSheep,.filmNote,.openBox:before,.holdQuestion{animation:none!important}
+}
+
+/* 小屏优先保留画面与主控按钮；操作区不遮视频。 */
+.libraryIntro label{margin-left:auto;display:flex;align-items:center;gap:.55em;cursor:pointer;color:#ffdf92}
+.libraryIntro input{width:1.15em;height:1.15em;accent-color:#ffda85}
+.showUnseen .stockItem.hasPlayed,.stockShelf[hidden],.holdQuestion[hidden]{display:none}
+.allPlayed{color:#ffe6bb;padding:1.7em 0;text-align:center}
+.stageDesk .bTabs{position:sticky;top:-2px;z-index:2;background:#3b0b19;box-shadow:0 0 0 4px #4e0c1a}
+#games .onAir:not(.zoomed) .movieBar:not(:has(.moviePlay)){gap:1.1em;justify-content:flex-start}
+#games .onAir:not(.zoomed) .movieBar .movieFile:last-child{margin-left:auto}
+#games .onAir .reelNo{font-size:clamp(13px,2.26cqw,20px)}
+#games .onAir .reelReadout{font-size:clamp(12px,2cqw,18px)}
+#games .reelPicture.playing .reelReadout{opacity:0}
+#games .reelPicture .reelReadout{transition:opacity .2s}
+#games .onAir .filmNote p{font-size:max(14px,.86em)}
+#shows .sh-motion:not(.sh-open) .sh-underline{animation:titleCue 2s ease-out both}
+@keyframes titleCue{from{transform:scaleX(.08);opacity:.55}to{transform:scaleX(1);opacity:1}}
+@media(max-aspect-ratio:19/20) {
+ #games .onAir:not(.zoomed) .demoScreen:has(.upright){height:clamp(197px,78vw,39dvh)}
+ :is(.watch,.clean) #games .onAir:not(.zoomed) .demoScreen:has(.upright){height:clamp(224px,120vw,52dvh)}
+ :is(.watch,.clean) #games .onAir .reelNo{display:none}
+ :is(.watch,.clean) #games .onAir .filmNote{padding:.76em .92em}
+}
+@media(max-height:720px) and (max-aspect-ratio:19/20) {
+ #games .onAir:not(.zoomed) .demoScreen:has(.upright){height:clamp(173px,64vw,31dvh)}
+ :is(.watch,.clean) #games .onAir:not(.zoomed) .demoScreen:has(.upright){height:44dvh}
+ #games .onAir .filmNote{font-size:14px}
+ #games .onAir .prompt{gap:1dvh}
+ #games .onAir .filmNote p{display:none}
+ #games .onAir .movieBar{min-height:2.16em}
+}
+@media(min-width:620px) and (max-width:930px) and (min-aspect-ratio:11/10),
+      (min-width:781px) and (max-height:632px) and (min-aspect-ratio:11/10) {
+ #games .boardGame{padding:1.9dvh 0 2.35dvh;min-height:332px}
+ #games .boardTop{grid-template-columns:1fr auto 1fr;width:91%;gap:1vw}
+ #games .bLogo{grid-area:auto;font-size:clamp(25px,min(5vw,8.3dvh),54px)}
+ #games .bstats,#games .bwatch{font-size:clamp(13px,min(1.78vw,2.85dvh),16px)}
+ #games .bstats,#games .bwatch{gap:.28em}
+ #games .bLead{font-size:clamp(14px,min(2vw,2.98dvh),17px);margin:.84dvh 0;gap:.66em}
+ #games .boxGrid{width:min(94%,154dvh);grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:.17dvh .16vw}
+ #games .blind .reelBadge{width:min(23%,3.88dvh);right:8%}
+ #games .boardCommands{margin-top:1.1dvh;gap:.86em}
+ #games .boardCommands button{font-size:14px;min-height:2.44em;padding:.38em 1em}
+ #games .taskStage{height:100%;min-height:332px;padding:2.75dvh 3.9vw 3.3dvh;gap:2.5dvh}
+ #games .taskTop{font-size:14px;flex:none}
+ #games .taskNav{font-size:14px;gap:1.3em}
+ #games .taskBody{display:grid;grid-template-columns:1.12fr 1fr;gap:3.7vw;align-items:center;min-height:0}
+ #games .taskStage.zoomed .taskBody{display:flex}
+ #games .movie,#games .onAir .movie{height:100%;gap:1.2dvh;min-height:0}
+ #games .taskStage .demoScreen,#games .onAir.zoomed .demoScreen{flex:1;height:auto}
+ #games .taskStage.zoomed .movie{width:100%}
+ #games .prompt,#games .onAir .prompt{width:100%;gap:1.58dvh;font-size:clamp(14px,min(2vw,2.94dvh),18px)}
+ #games .taskTitle{font-size:clamp(23px,min(3.44vw,5.62dvh),35px)}
+ #games .promptHello{display:none}
+ #games .taskActions,#games .onAir .taskActions{margin-top:.44em;gap:.78em;font-size:14px}
+ #games .taskActions button,#games .onAir .taskActions button{min-width:0;font-size:14px}
+ #games .taskActions .action{padding:.45em .89em;min-height:2.38em}
+ #games .parties{font-size:14px;gap:1.2em}
+ #games .parties .length time{font-size:1.09em}
+ #games .onAir .gRule,#games .gRule{font-size:1em;line-height:1.55;letter-spacing:.03em}
+ #games .filmNote{padding:.55em .85em;font-size:14px}
+ #games .filmNote strong,#games .filmNote b{display:inline;font-size:14px;line-height:1.45}
+ #games .filmNote b{margin-right:.68em}
+ #games .movieBar{gap:.57em;min-height:2.68em;font-size:14px;justify-content:space-between}
+ #games .movieBar .ico{display:none}
+ #games .movieBar .tool .ico{display:block}
+ #games .movieBar .tool{width:1.7em;font-size:15px}
+ #games .movieBar .moviePlay,#games .movieBar .movieFile{font-size:14px;min-width:0;padding-inline:.27em}
+ #games .movieBar .moviePlay{min-width:5em}
+ #games .movieBar .movieRate select{font-size:14px;max-width:6.7em}
+ #games .movie .demoTips{font-size:clamp(14px,1.95vw,20px)}
+ #games .stepMap{font-size:14px;gap:.45em .5em}
+ #games .stepMap .partBtn{font-size:14px}
+ #games .fullShow{inset:0 4%;min-height:330px;grid-template-columns:42% 58%;grid-template-rows:1fr;align-items:center}
+ #games .ceremony{font-size:clamp(15px,2.1vw,20px);gap:1.3em}
+ #games .ceremony .cameo{width:min(6vw,8dvh)}
+ #games .gTitle{font-size:clamp(28px,min(5.7vw,10dvh),61px)}
+ #games .howSteps{gap:1.25em}
+ #games .howSteps p{font-size:14px}
+ #games .bigOps{font-size:14px;gap:.7em;flex-wrap:wrap}
+ #games .bigOps :is(.action,.alt){padding:.46em .83em;font-size:14px}
+ #games .howTo .flowerArt,#games .drumArt,#games .trophyArt{height:76%;width:100%}
+ #shows .sh-deck{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(285px,1fr);max-width:100%;gap:2.45vw}
+ #shows .sh-layout{padding:12px 2.8vw}
+ #shows .sh-monitor{min-width:0}
+ #shows .sh-panel{padding:13px 15px;gap:1.58dvh}
+ #shows .sh-panel .sh-top strong{font-size:14px}
+ #shows .sh-layout button{padding:8px 6px;font-size:14px}
+ #shows .sh-panel .sh-top{padding-bottom:8px}
+ #shows .sh-line{margin-bottom:.75em}
+ #shows .sh-layout .sh-go{font-size:16px;padding-block:.58em}
+ #shows .sh-jump{gap:.6em;flex-wrap:wrap;margin-top:1.67dvh}
+ #shows .sh-jump label{flex:1;gap:.35em;min-width:130px}
+ #shows .sh-jump select{min-width:0;width:100%}
+ #shows .sh-top{padding-bottom:10px}
+ #shows .sh-timer b{font-size:clamp(32px,7dvh,43px)}
+ #shows .sh-now h2{font-size:clamp(22px,4dvh,26px)}
+}
+@media(max-height:512px) and (min-aspect-ratio:11/10) {
+ #games .onAir .filmNote p,#games .prompt .stepMap{display:none}
+ #games .onAir .prompt,#games .prompt{gap:1.15dvh}
+ #games .onAir .taskActions,#games .taskActions{margin-top:0}
+ #games .taskStage{padding-block:1.2dvh 1.6dvh;gap:1.8dvh}
+ #games .howSteps{gap:.4em}
+ #games .howSteps strong{display:inline}
+ #games .howTo .brow{display:none}
+ #games .fullShow{min-height:290px}
+ #games .bigOps{gap:.56em}
+ #shows .sh-panel{gap:6px}
+ #shows .sh-panel .sh-foot{display:none}
+ #shows .sh-now p{font-size:14px}
+ #shows .sh-layout{padding-block:6px}
+}
+
+/* A same-site movie with zero byte ranges is prepared before the first frame. */
+.reelPicture.playing .reelFrame.reelPending::after{content:"正在准备短片…";position:absolute;z-index:2;left:50%;bottom:12%;transform:translateX(-50%);padding:.52em 1em;color:#ffebbf;font-weight:700;font-size:clamp(13px,2.3cqw,20px);line-height:1.25;white-space:nowrap;background:#310b18e6;border-radius:1.4em;box-shadow:0 0 0 1px #ffda898c;pointer-events:none;animation:loadingReel814 .15s ease .42s both}
+@keyframes loadingReel814{from{opacity:0}to{opacity:1}}

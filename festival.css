@@ -1,0 +1,98 @@
+/* 814晚会｜主持人与观众共用的舞台 */
+.logo{font-family:"Times New Roman",var(--serif);color:#ffe3aa;letter-spacing:.06em;font-size:clamp(20px,1.8vw,38px)}
+.logo img{transition:rotate .45s;transform-origin:50% 8%}.logo:hover img{rotate:-15deg}
+.tourBtn{font-weight:600}
+body[data-view=home] #topbar{background:linear-gradient(#260310df,#3b061555 90%,#360b1640)}
+#home .wash{background:linear-gradient(90deg,#390514f7 0%,#570914e6 18%,#640d19a8 34%,#650d1c42 50%,transparent 70%),linear-gradient(0deg,#2d0610 2%,#3b0616ba 16%,transparent 44%),linear-gradient(180deg,#30081570,transparent 26%)}
+#home #lanterns{pointer-events:auto;border-radius:0 0 48% 48%;transition:filter .4s}
+#home #lanterns:hover{filter:drop-shadow(0 5px 16px #ffb33ba6) brightness(1.1)}
+.homeWords .soar{letter-spacing:.16em}.homeWords .action{position:relative;overflow:hidden}
+.homeWords .action:after{position:absolute;inset:-15% auto -15% -60%;width:30%;content:"";background:linear-gradient(to right,transparent,#fff9daae,transparent);transform:skewX(-25deg);pointer-events:none}
+.homeWords .action:hover:after{animation:pass814 .8s ease-out}
+@keyframes pass814{to{left:120%}}
+#stations small{letter-spacing:.08em}#stations small time{font-family:Georgia,serif;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:#ffda98}
+#stations button .ico{transition:transform .3s}
+#stations button:is(:hover,:focus-visible) .ico{transform:translateX(4px)}
+#stations button:is(:hover,:focus-visible) strong{color:#ffdb89}
+.track{position:relative;isolation:isolate;cursor:pointer;border-radius:4px}
+.track span{position:relative;background:#ffdb80;border-radius:4px;box-shadow:0 0 9px #ef872996}
+.track span:after{position:absolute;right:-5px;top:-3px;content:"";width:10px;height:10px;border-radius:50%;background:#ffebbf;box-shadow:0 0 14px #ffaf37}
+#seek{position:absolute;inset:-14px 0;width:100%;height:32px;opacity:0;cursor:pointer;margin:0}
+.track:focus-within{outline:1px solid var(--gold);outline-offset:8px}
+#intro .transport{background:#390913c4;backdrop-filter:blur(10px);padding:.65em 1em;border-radius:14px;border:1px solid #ffe3ab3f}
+#intro .transport button[data-do=story][data-done=true]{box-shadow:0 0 28px #ef923c6e}
+:is(#date814,#theater814){touch-action:pan-y;cursor:grab;position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 16px #17020c65)}
+:is(#date814,#theater814):active{transform:none;cursor:grabbing}
+.dragHint{position:absolute;bottom:2%;right:12%;color:#ffd79d;font-size:clamp(12px,1.12vw,19px);letter-spacing:.13em}
+.storyArt .goat{pointer-events:none}
+.storyGrid article,.storyArt{animation:arrive814 .48s both cubic-bezier(.3,.6,.18,1)}
+@keyframes arrive814{from{opacity:0;transform:translateY(14px)}}
+.storyTabs{display:flex;gap:10px;margin:10px 0 12px}
+.storyTabs button{color:#e8baa1;border-bottom:2px solid #fbb6783d;padding:2px 5px 5px;min-width:4.8em;font-size:clamp(13px,1.04vw,20px);letter-spacing:.1em}
+.storyTabs button[aria-current=step],.storyTabs button:hover{color:#ffd478;border-color:#ffd478}
+.storyGrid article{scrollbar-width:thin;scrollbar-color:#ffc07360 transparent}
+#speechCue{position:fixed;left:50%;bottom:14%;z-index:6;pointer-events:none;display:flex;align-items:center;gap:1.1em;padding:.62em 1.55em .62em 1em;transform:translateX(-50%);border-radius:4em;background:linear-gradient(98deg,#47101cf7,#681520f2);border:1px solid #ffc878d4;box-shadow:0 14px 34px #1e021477,0 0 0 4px #31051441;white-space:nowrap;animation:cue814 .27s ease-out;font:700 clamp(17px,1.95vw,44px)/1.4 var(--serif)}
+#speechCue span{font:600 .64em/1.2 "Microsoft YaHei",sans-serif;background:#ffce7b;color:#51101c;border-radius:2em;padding:.42em .84em}
+body[data-view=home] #speechCue{bottom:calc(var(--dock) + 3%)}
+@keyframes cue814{from{opacity:0;transform:translate(-50%,10px) scale(.9)}}
+#panel[open]{animation:dialog814 .21s ease-out}
+@keyframes dialog814{from{opacity:.2;transform:translateY(5px) scale(.985)}}
+#panel.flow814,#panel.speechBoard{width:min(93vw,680px)}
+#panel.flow814 .panelTop{padding-block:14px}
+#panel.flow814 #panelContent{padding-block:14px 19px}
+#panel input{accent-color:#ffc070}
+.plan814,.director,.step814,.cutLine,.cutBar,.cutTimes,.speechHead,.drumControl,.drumControl label{display:flex;align-items:center;gap:12px}
+.plan814{font-size:14px;justify-content:space-between;color:#edc7a8}
+.plan814 label{color:#fff0c9}.plan814 strong{color:#ffd587}
+.plan814 input,.cutTimes input{color:#ffdfac;padding:4px 6px;margin-left:5px;border:1px solid #f5b46788;border-radius:5px;background:#310513aa}
+.director{margin:13px 0 8px;padding:10px 12px;color:#ffe3b0;font-size:14px;line-height:1.55;background:linear-gradient(90deg,#ffb1431c,#ffb14308);border-left:2px solid #f5b467}
+.director span{font-weight:700;white-space:nowrap;color:#ffcf76}
+.step814{width:100%;font-size:15px;min-height:clamp(40px,6.05vh,55px);padding:4px 9px;gap:15px;border-bottom:1px solid #f9c97425;text-align:left}
+.step814:hover,.step814[aria-current=step]{background:linear-gradient(90deg,#fa9d412b,#f9943121);border-radius:5px;color:#ffe595}
+.step814 i{display:grid;place-items:center;flex:none;font:600 13px Georgia,serif;width:27px;height:27px;border-radius:50%;border:1px solid #ffc96e80;color:var(--gold)}
+.step814[aria-current=step] i{background:var(--gold);color:var(--ink)}
+.step814 time{font:14px Consolas,monospace;color:#f2c2a6}
+.step814 small{margin-left:auto;color:#f9c686}
+.step814 em{display:inline-block;margin-left:8px;color:#e2aa94;font:12px "Microsoft YaHei",sans-serif}
+.step814 .ico{width:14px;color:var(--gold)}
+#panel.flow814 .dialogActions{margin-top:15px}
+.drumControl{margin-top:13px}
+.drumControl label{flex:1}#drumGain{flex:1;min-width:55px}
+#drumLevel{width:3.5em;text-align:right}
+.drumControl .alt,.cutBar .alt{font-size:14px;padding:.48em 1.15em;min-height:2.5em}
+#deskMsg,.speechInfo,#cueStatus{font-size:13px;line-height:1.6;color:#f2c7a6;margin-top:9px}
+.speechHead{gap:20px;font-weight:bold}.speechHead input{vertical-align:-1px}
+.cut{margin-top:13px;padding:10px 0 12px;border-top:1px solid #edbb6b45}
+.cutLine,.cutBar{justify-content:space-between}.cutLine b{display:block;font:700 20px/1.6 var(--serif);margin-left:-.48em}
+.cutLine small,.cutLine a,.cutTimes{font-size:13px;color:#ffcf89}
+.cutBar{margin-top:6px}.cutLabel{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8b99a;font-size:13px}
+.cutTimes{margin-top:8px;flex-wrap:wrap}.cutTimes input{width:6em}.unbind{margin-left:auto;text-decoration:underline}
+@media(max-width:1100px){#stations small time{display:none}#where{font-size:12px;padding-left:12px}}
+@media(orientation:portrait){
+ .dragHint{right:1%;bottom:0;font-size:10px}
+ #speechCue{font-size:clamp(14px,3.6vw,22px)}
+ #intro .transport{width:94%}.storyTabs{margin-block:5px}
+}
+@media(max-width:640px){
+ .logo{font-size:17px}#topActions .tourBtn span{display:none}#topActions .tourBtn .ico{width:18px;height:18px}
+ .step814{gap:10px;padding:6px 3px;font-size:13px;min-height:45px}.step814 time{font-size:13px}.step814 time span,.step814 em,.step814 .ico,.plan814>span{display:none}.step814 i{font-size:12px;width:24px;height:24px}.step814 small{font-size:12px}
+ .director{font-size:12px;gap:8px}.plan814{font-size:13px}.speechHead{gap:7px;font-size:13px}
+ .drumControl{flex-wrap:wrap;justify-content:flex-end}.drumControl label{flex:1 1 100%}.cutLine b{font-size:16px}.cutLine a{font-size:11px}
+ .cutBar .alt{padding:.4em .7em}.cutTimes{gap:5px}.cutTimes input{width:4.8em}.endTools{flex-wrap:wrap;justify-content:center;width:94%}
+ .endTools .alt,.endTools .action{padding-inline:.6em}
+}
+@media(max-height:600px){.storyTabs{display:none}#intro .transport{max-width:96%}#intro .playing{gap:7px;padding:0}#intro .track{width:16vw}}
+.lite :is(.storyGrid article,.storyArt,.homeWords .action:after,.welcomeSheep .goat){animation:none!important}
+
+.storyGrid h2{text-wrap:balance;font-size:clamp(24px,min(3.47vw,6.8vh),78px)}
+@media(orientation:landscape){
+ .storyGrid{inset:4.5% 6%}.storyGrid p{font-size:clamp(16px,min(1.85vw,3.52vh),42px);line-height:1.72}
+ .storyFoot{margin-top:1.5em}.storyOps{margin-top:1.7em}
+}
+@media(orientation:portrait){
+ .storyGrid h2{font-size:clamp(18px,5.6vw,45px)}
+ .storyGrid p{line-height:1.67}.storyTabs button{min-width:4em}
+ .storyOps{margin-top:1em}.storyGrid article{padding:0 .5em 1em}
+}
+@media(max-height:525px) and (orientation:landscape){.storyOps{margin-top:10px}.storyGrid h2{font-size:21px}.storyGrid p{font-size:15px}}
+@media(max-width:360px){.logo{font-size:15px}#topActions{gap:8px}.storyTabs button{min-width:3.6em}.storyGrid article{max-height:65%}}

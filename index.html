@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#400d13">
+<title>814晚会 · 灯火迎新 · 2027 元旦</title>
+<link rel="icon" href="铃铛.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gala.css">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="shows.css">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="festival.css">
+<link rel="stylesheet" href="cinema.css">
+<script defer src="three.min.js"></script>
+<script defer src="models.js"></script>
+<script defer src="任务.js"></script>
+<script defer src="reels.js"></script>
+<script defer src="director.js"></script>
+<script defer src="theater.js"></script>
+<script defer src="media.js"></script>
+<script defer src="films.js"></script>
+<script defer src="games.js"></script>
+<script defer src="shows.js"></script>
+<script defer src="editor.js"></script>
+<script defer src="scenes.js"></script>
+<script defer src="percussion.js"></script>
+<script defer src="cues.js"></script>
+<script defer src="flow.js"></script>
+<script defer src="gala.js"></script>
+</head>
+<body data-view="home">
+<svg width="0" height="0" id="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<path id="wave" d="M519 519C483 456 544 481 557 497Q582 486 603 498Q639 482 662 513Q691 510 698 542L705 545Q734 537 753 551Q768 570 731 584L734 625Q752 626 730 638Q730 667 721 677Q728 672 738 673C762 673 753 711 744 729C754 729 776 713 782 726Q789 754 749 757C734 800 703 799 657 761Q662 787 649 797L690 820Q708 812 725 830L701 839H510Q496 819 524 788Q516 774 518 739Q513 717 520 705L473 673Q458 677 451 669Q411 673 428 654Q433 648 447 648C422 631 425 598 448 616Q449 596 465 604Q470 599 478 603Q471 588 486 568Q473 559 474 545Q494 548 514 529Z"/>
+<clipPath id="portrait"><use href="#wave"/></clipPath>
+<g id="flares"><path d="M-12 0 Q-1 -1 0 -15Q1 -1 12 0Q1 1 0 15 Q-1 1 -12 0Z" fill="currentColor"/></g>
+<g id="sheepIcon"><use href="#wave" stroke="#ffebb2" fill="#ffebb2" stroke-width="12"/><image href="素材/03.jpg" width="2000" height="1080" clip-path="url(#portrait)"/></g>
+<g id="meander" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M1 52V1H52M8 39V17H28V9H9V28H17V8H40M1 42Q1 32 11 32M42 1Q32 1 32 11"/></g>
+<g id="star"><circle r="49" stroke="currentColor" stroke-dasharray="1.1 4.4" stroke-width="28" fill="none"/><circle r="69" stroke="currentColor" stroke-dasharray="1.5 6.24" stroke-width="5" fill="none"/><circle r="25" stroke="currentColor" stroke-width="13" stroke-dasharray="1.3 4.3" fill="none"/><use href="#flares"/></g>
+<g id="cloud" stroke="currentColor" stroke-width="1" fill="none"><path d="M0 46H94c12 0 12-12 3-12s-7 7-3 7h2M14 38h64c-8-1-6-12 1-12 2-11 19-10 20 1 15-5 19 17 6 19h64c10 0 8-9 2-9h-36c-9 0-9-9-1-9h15c13 0 15-16 3-18-2-11-20-11-20 0-18-5-19 13-7 13h19c6 0 6-8 0-8h-6M33 52h109M55 58h23M91 58h26"/></g>
+</defs></svg>
+<header id="topbar" class="hostOnly">
+<button data-do="home" class="logo" title="返回主舞台"><img src="铃铛.svg" alt="">814晚会</button>
+<span id="where"></span>
+<div id="topActions">
+<button data-do="schedule" class="tourBtn"></button>
+<button data-do="album" class="collection"></button>
+<button data-do="sound" class="icoBtn"></button>
+<button data-do="full" class="icoBtn"></button>
+<button data-do="desk" class="hostSwitch"></button>
+</div>
+</header>
+<main id="stage">
+<section class="layer" id="home" aria-label="晚会主舞台"></section>
+<section class="layer" id="intro" hidden aria-label="音乐开场"></section>
+<section class="layer" id="origin" hidden aria-label="元旦溯源"></section>
+<section class="layer" id="bridge" hidden aria-label="转场短片"></section>
+<section class="layer" id="shows" hidden aria-label="节目表演"></section>
+<section class="layer" id="games" hidden aria-label="814 欢乐大冒险"></section>
+<section class="layer" id="finale" hidden aria-label="全员谢幕"></section>
+<section class="layer" id="album" hidden aria-label="全员画卷"></section>
+<canvas id="embers" aria-hidden="true"></canvas>
+</main>
+<div id="speechCue" aria-live="polite" hidden></div>
+<div id="veil" hidden><div id="veilNote" class="hostOnly"></div></div>
+<div class="hostOnly" id="notice" role="status" hidden></div>
+<button id="project" hidden data-do="full">全屏投影</button>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="panelTop"><h2 id="panelTitle"></h2><button type="button" data-do="close" aria-label="关闭">×</button></div><div id="panelContent"></div></dialog>
+<audio preload="auto" id="opening" data-track="序曲.m4a"></audio>
+<noscript>请启用浏览器中的 JavaScript 后重新打开晚会。</noscript>
+</body>
+</html>
