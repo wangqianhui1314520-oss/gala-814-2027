@@ -5,11 +5,11 @@ const {book,classic,filmIds,fixedIds,eligible}=Adventures;
 const timeline=[
   ['动画热身',3,'先看树下跟跳，坐着模仿。最后一拍定住，再说传花规则。'],
   ['击鼓抽盒',27,'约 9 轮，每轮 3 分钟。鼓停时拿花的人选号，金色胶片是视频题。'],
-  ['开车与听词',8,'先看宿舍骑车，原地空手转车把。下一题只听原声，听到「爱」就翻掌。'],
-  ['全班同步舞',4,'先跟校服舞抬手，再听倒数。侧倾、挥手，最后一拍定住！'],
+  ['骑行与听词',8,'先看宿舍摩托秀，坐着握车把。接着只听原声，听到「爱」就翻掌。'],
+  ['全班同步舞',4,'举手摇摆 → 校服节拍 → 一二三齐舞。看领舞换边，最后一拍举手定格！'],
   ['掌声颁奖',3,'掌声送给每位参与的同学。掌声结束，手动切到清唱与合影。']
 ];
-const sources={boys:[1,15],face:[3],filter:[5],twist:[6],dialect:[7],mood:[8],shadow:[9],boss:[10],capy:[11],final:[12],tractor:[13],girls:[14],cry:[16]};
+const sources={flash:[1],boys:[15],face:[3],filter:[5],twist:[6],dialect:[7],mood:[8],shadow:[9],boss:[10],capy:[11],final:[12],tractor:[13],girls:[14],cry:[16]};
 const followAlong=['capy','twist','girls','final'];
 const pad=n=>String(n).padStart(2,'0');
 function shuffle(a){
@@ -20,12 +20,12 @@ function shuffle(a){
   return b
 }
 function init(prior=null,classicFirst=true){
-  // Fresh 19-question bag without replacement, plus nine double-feature / film slots.
+  // Fresh 19-question bag without replacement, plus nine separate video slots.
   const left=prior?.bag?.filter((id,i,a)=>eligible.includes(id)&&a.indexOf(id)===i)??shuffle(eligible);
   const unseen=eligible.filter(id=>!left.includes(id));
   if(left.length<19)left.push(...shuffle(unseen.filter(id=>!prior?.cards?.includes(id))),...shuffle(unseen.filter(id=>prior?.cards?.includes(id))));
   const cards=classicFirst?classic.slice():[...filmIds,...left.slice(0,19)];
-  return {version:4,mode:'board',cards:shuffle(cards),bag:left.filter(id=>!cards.includes(id)),
+  return {version:4,placement:2,mode:'board',cards:shuffle(cards),bag:left.filter(id=>!cards.includes(id)),
     seen:[...new Set(prior?.seen||[])],heard:!!prior?.heard,video:null,builtinSong:false,
     done:[],passed:[],ledger:[],round:(prior?.round||0)+1,preset:classicFirst?'精选场':'新题场',
     index:-1,id:'',at:0,elapsed:0,sessionAt:0,sessionMs:0,fromDrum:false,phase:0,

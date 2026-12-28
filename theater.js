@@ -411,26 +411,27 @@ function doll(o,j,count,x,y,k,faint=false){
   out();out()
 }
 function tractor(x,y,k,o){
-  const t=o.t*.001,z=o.pose==='bump'?sin(4*PI*t)*2.3:0;
+  // A compact two-wheel scooter for the seated riding challenge.
+  const t=o.t*.001,brake=o.pose==='freeze',z=brake?0:sin(5*t)*1.25;
   at(x,y,k);oval(0,0,97,5,'#42101947');
-  for(let i=0;i<2;i++){
-    at(-86+i*155,-42,.75);
-    for(let j=0;j<3;j++){let h=(j*.33+t*.84)%1;c.globalAlpha=.54-h*.48;oval(-h*15,-34-35*h,4+7*h,5+5*h,'#fff4d4')}out()
+  for(const wx of [-49,49]){
+    at(wx,-19,1,brake?0:t*3.8);orb(0,0,19,'#634c54','#211c31','#351f24');
+    orb(0,0,13,'#fff1c1','#f8a331','#b9451b');
+    for(let j=0;j<6;j++){c.rotate(TAU/6);line('#fff3c5',2,0,-4,0,-12)}
+    orb(0,0,5,'#fff','#f95b24','#951736');out()
   }
   at(0,z);
-  roundBox(-56,-102,7,66,3,'#3e4b58');roundBox(-60,-104,15,8,3,'#fbad34');
-  roundBox(-49,-62,32,36,5,'#612139');roundBox(-61,-57,96,34,8,lin(0,-57,0,-20,'#ffb334','#e53b20','#921628'));
-  doll(o,0,1,-18,-33,.98);
-  roundBox(4,-53,66,34,7,lin(0,-53,0,-19,'#ffb44a','#ff5a29','#b2182c'));
-  for(let i=0;i<4;i++)line('#9f321e',2.1,29+6*i,-46,29+6*i,-35);
-  orb(63,-45,7,'#fff','#ffef87','#eb871b');roundBox(57,-28,21,7,3,'#7f2933');
-  out();
-  for(let [x,r] of [[-41,26],[45,17]]){
-    at(x,-r,1,t*2.9);orb(0,0,r,'#6d5650','#211c31','#3c2130');
-    for(let a=0;a<12;a++){c.rotate(TAU/12);roundBox(-4,-r-1,8,5,1.6,'#372239')}
-    orb(0,0,.67*r,'#fff5b0','#f8a331','#b9451b');orb(0,0,.34*r,'#f56630','#ad252a');out()
-  }
-  out()
+  const enamel=lin(0,-55,0,-19,'#ffbd58','#ed4622','#96102b');
+  line('#46233b',7,-49,-19,-25,-34,37,-26,49,-19);
+  roundBox(-35,-31,76,11,5,enamel);roundBox(-68,-48,66,24,11,enamel);
+  roundBox(-60,-55,58,10,5,'#441c2c');
+  line('#c6e2e5',4,49,-19,36,-74,21,-75);
+  line('#6e2230',6,22,-75,32,-75);
+  roundBox(29,-62,17,39,8,enamel);
+  orb(43,-61,8,'#fff','#ffec8b','#ce6125');
+  roundBox(-68,-43,8,6,2,'#ffea94');
+  doll(o,0,1,-14,-37,.96);
+  out();out()
 }
 function stage(el,o){
   const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;

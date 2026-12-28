@@ -11,12 +11,13 @@ function add(id,title,n,stars,seconds,rule,direction,kind='act',answer=''){
   tasks.push(book[id]=Object.freeze(t))
 }
 // 01 — 20 · 动作都是左右对照的领跳提示，按每组四拍循环。
-add('twist','举手摇摆挑战',0,2,36,'看中间的手，举起来，换边，再收步。一个人领，全班坐着也能跟。','up 高高举手|sway 轻轻摇摆|slide 换个方向|step 收回脚步');
+add('twist','举手摇摆舞',0,2,36,'看中间的领舞，抬手、换边、俯身收臂，再一起展开。坐在原位就能跟上。','up 跟着抬手|sway 换边摇摆|cross 俯身收臂|wing 一起展开');
 add('folk','民族舞基本功',1,2,36,'手臂画圆，手腕翻花，配上轻轻的踏步。请台下跟你学一遍。','lotus 双腕向外翻|arc 坐稳肩膀画圆|step 轻踏两步|bow 双手展开谢幕');
 add('finger','魔性手势舞',0,2,32,'按顺序完成四个手势。第二遍把动作做得更小、更快。','point 双手向上点|cross 手臂交叉|heart 胸前比心|wave 举手摇一摇');
 add('catwalk','搞笑猫步走秀',1,3,42,'原地走出高冷、困倦、惊喜三种猫步。最后一拍面向观众，定格拍照。','cat 迈出小猫步|cool 眼神要高冷|sleep 打一个哈欠|wow 惊喜看镜头');
 add('girls','校服节拍舞',0,3,48,'先跟着画面摆臂、抬肘，再由全班接拍。最后双手收回胸前。','sway 手臂左右摆|shoulder 弯臂抬起手肘|point 换边再来|cross 双手收回');
-add('boys','闪身步变功夫舞',1,3,48,'先看闪身步，再跟黑衣人的节拍试一次。坐着也能左右摆肩，出招时手肘收在身边。','lean 左边闪一下|twist 右边再闪|shoulder 点肩接拍|cool 收招定住');
+add('flash','左右闪身步',1,1,26,'看清老师左右闪身和回正的动作。听主持人喊方向，原地侧移，再回到中间。坐着也能用肩膀闪。','listen 听方向|lean 向左闪|step 回到中间|twist 向右闪|step 回到中间');
+add('boys','功夫节拍舞',1,3,36,'跟黑衣舞者一起抱拳、侧身、收臂，最后摆一个功夫造型。动作收在自己身前。','cross 双手抱拳|lean 侧身接拍|shoulder 屈肘收臂|cool 亮出招式');
 add('seven','收放同步舞',0,4,56,'原地踏步，收臂再展开。跟着示范做两遍，最后一遍凭记忆完成。','step 一起踏步|cross 收拢双臂|wing 同时展开|turn 转身回来|freeze 全员定格');
 add('capy','大树下的跟跳',0,1,32,'坐稳，跟树下的两位小伙伴动动上半身。最后一拍一起定住，把花交给第一位同学。','wave 跟着摆手|lean 轻轻侧身|point 换边比动作|freeze 全班定住');
 add('fan','无扇也能舞',1,3,36,'想象手中有一把大折扇，从脸前展开，再从肩头绕到身后。','hide 用扇子遮脸|arc 右手画大圆|lotus 手腕翻花|bow 收扇谢幕');
@@ -39,8 +40,8 @@ add('goat','喜羊羊表情模仿',1,2,32,'一人演两角。先演想到妙计�
 add('animal','动物模仿大会',1,2,36,'依次模仿三种动物，不出声，让观众从动作猜名字。','cat 小猫洗脸|penguin 企鹅走路|rabbit 兔子竖耳|pose 压轴亮相');
 add('buffer','信号不太好',1,1,24,'你正在连线直播。一说到最关键的词就卡住，信号一好又突然加速。','talk 热情开播|freeze 画面卡住|robot 断断续续|wave 恢复信号');
 add('wind','迎风上学路',1,2,32,'想象上学路上遇到微风、大风、风停三个瞬间。风停时别忘了整理发型。','step 迎着微风走|lean 风越来越大|freeze 风突然停了|cool 整理发型');
-add('boss','突然开始跳舞',1,1,24,'先摆出认真听课的样子。听到主持人喊「下课」，立刻换成自己的招牌舞步！','read 认真听课|peek 偷看时钟|wow 下课啦|disco 立刻开跳');
-add('filter','叹气变身',1,2,32,'「周一早读」没睡醒，「周五放学」精神百倍。画面停住时演第一种，继续时一拍变身。','sleep 周一早读|lean 叹口气|wow 周五放学|spark 立刻来精神');
+add('boss','路过就开跳',1,1,24,'先装作在教室里等人。主持人一喊「有人路过」，立刻转头、抬手，跟节拍跳一小段。','peek 看看门口|listen 有人路过|up 转身抬手|disco 原地开跳');
+add('filter','叹气变身',1,2,32,'先学视频里垂头叹气的样子。定格时准备好，等画面继续，立刻抬头举手，换上最有精神的表情。','sleep 垂下肩膀|lean 低头叹气|wow 突然抬头|up 举手变身');
 add('price','直播间抢最后一件',1,2,32,'刚在直播间抢到最后一支神奇的笔，仔细一看，订单上写的是笔帽！演出这个反差。','talk 展示神奇产品|reach 马上抢购|peek 仔细看订单|wow 怎么是笔帽');
 add('lag','延迟两秒的世界',0,3,40,'全班看主持人，心里默数两秒再模仿。抢拍了就做个鬼脸，下一拍继续。','listen 看主持人|think 默数两秒|wave 轮到我了|freeze 定住');
 add('mask','社恐进电梯',1,2,28,'电梯里碰到认识的人，想打招呼又不确定，最后发现是镜子里的自己。','peek 看一眼旁边|wave 试探着挥手|hide 假装没看见|laugh 原来是镜子');
@@ -77,7 +78,7 @@ add('mute','默片迟到记',1,2,40,'一声不出，演完睡过头、手忙脚�
 add('foley','人声拟音棚',1,3,44,'演出雨中回家的故事。用嘴巴和双手，分别配雨声、脚步和开门声。','umbrella 雨越下越大|dash 快步跑回家|push 推开大门|sleep 倒在沙发上');
 add('ad','一支笔的广告',1,2,30,'把一支普通的笔当作年度发明，为它编一个超级功能和一句让人记住的广告语。','glam 产品亮相|idea 展示新功能|read 现场测试|mic 广告语收尾');
 add('slowmo','慢镜头绝杀',1,3,40,'慢镜头重现最后一球，一边运球、投篮，一边给自己解说。最后一秒再公布结果。','roll 慢慢运球|reach 防守举手|toss 投出最后一球|wow 听解说宣布');
-add('mood','一人切换三种声线',1,2,32,'用同一句日常话，先高声、再低声、最后轻声说一遍。也可以只用表情演。','mic 选一句日常话|wow 高声说|serious 压低声线|talk 轻轻说');
+add('mood','三种唱腔接力',1,2,32,'看三位表演者怎样轮流接唱。一个人分饰三角，用「欢迎来到八一四」依次模仿戏腔、浑厚低音和轻柔流行唱法。','mic 准备接唱|wow 明亮戏腔|serious 浑厚低音|talk 轻柔流行');
 add('station','错过末班车',1,2,40,'跑向车站时，报站广播突然切成美食节目。切换声音，一边追车一边介绍夜宵。','dash 追赶末班车|mic 广播报站|bowl 突然介绍夜宵|laugh 即兴结尾');
 add('alien','外星人初到教室',1,3,45,'外星人把黑板擦当成了手机。听到有人说「擦黑板」，才恍然大悟，改用它擦字。','phone 接听电话|think 这是什么|wipe 擦掉粉笔字|idea 原来如此');
 add('sleep','闹钟大作战',1,2,36,'先演熟睡，再模仿机械钟、手机和公鸡轮流响。听到第三种声音终于醒了。','sleep 熟睡中|robot 滴答滴答|phone 电话振动|rooster 公鸡报晓');
@@ -85,7 +86,7 @@ add('movie','预告片配音',1,3,40,'给「去小卖部买水」配一段史诗
 // 66 — 80 · 即兴想象。
 group=4;
 add('relay','动作复读机',0,3,60,'主持人自编三个动作，只演一次。全场先按原顺序复现，再倒着做一遍。','listen 只看一遍|think 回忆动作|wave 按顺序来|turn 倒过来做');
-add('face','身后还藏了谁？',0,2,44,'别盯着帽子，数一数手。猜猜镜头里一共有几个人？等画面继续，再一起向外展开。','hide 藏好自己|peek 看手猜人数|wing 向外展开|wave 一起挥手');
+add('face','身后还藏了谁？',0,2,44,'看清戴盆的人身后伸出了几只手。定格时先猜总人数，揭晓后跟着画面向两侧摆臂。','hide 藏好自己|peek 看手猜人数|wing 向外展开|wave 一起挥手');
 add('machine','我是一台机器',0,4,52,'先转动小齿轮，再加上手臂动作和机械音。速度越来越快，听见关机一起停。','roll 齿轮转动|point 零件接入|robot 全速运行|freeze 一起断电');
 add('sculpt','定格雕塑馆',1,3,44,'主题是「风吹跑了我的帽子」。主持人说「停」时变成雕塑，说「动」再继续。','talk 描述画面|lean 风刮起来了|catch 伸手抓帽子|pose 合影留念');
 add('band','一个人的乐队',1,3,48,'一人当主唱、吉他手、鼓手和小提琴手。没有乐器，用动作与拟声完成表演。','mic 主唱开场|guitar 扫弦加入|drummer 鼓手跟上|violin 拉弓收尾');
@@ -101,10 +102,10 @@ add('sports','迷你运动会',1,3,42,'边解说边表演乒乓球、游泳、�
 add('flower','花开一瞬间',0,3,40,'双手从胸前向外展开，再一层层收回来。跟着示范，让全班开出一片花海。','cross 花苞闭合|lotus 花心绽放|wing 花瓣展开|cross 花瓣收起');
 // 81 — 90 · 全场可原地或坐姿参与。
 group=5;
-add('tractor','开拖拉机',0,2,60,'坐在原位，空手握住车把。左转右转，轻轻颠两下，再拉一下喇叭。','wheel 空手握稳方向盘|drive 左转两拍右转两拍|bump 跟着车轮颠两下|honk 拉响喇叭嘟嘟','tractor');
+add('tractor','宿舍摩托秀',0,2,48,'坐稳，假装握着车把。跟着镜头向左、向右倾，停下后单手挥一挥。最后听口令一起刹车。','wheel 双手握车把|drive 左右压弯|wave 单手挥一挥|freeze 刹车定格','tractor');
 add('love','听到爱就换向',0,3,60,'这一次只听声音。每次听到目标字，轻转肩膀或翻掌一次。连着听到两次，就快速翻掌两下。','listen 听清目标字|turn 听到就换向|stare 其他字不动|turn 再听到就换回来','listen');
 add('inverse','反方向指令',0,3,40,'看到口令要做相反动作：左变右、举手变放手、抬头变低头。看看谁能坚持到最后。','right 向左|left 向右|down 举手|up 放手|lookDown 抬头|lookUp 低头','opposite');
-add('final','倒数，定格！',0,3,60,'听片头数拍。口令一响，全场同时侧倾、挥手，最后举起手定住，一起喊「八一四」！','listen 听倒数|lean 同时侧倾|wave 挥手接拍|up 举起双手|freeze 定格喊八一四','final');
+add('final','数到三，齐舞定格！',0,3,60,'听到片头数完一二三，全班同时侧倾、挥手，最后举起双手定住，一起喊「八一四」！','listen 听口令数到三|lean 同时侧倾|wave 挥手接拍|up 举起双手|freeze 定格喊八一四','final');
 add('statue','全场木头人',0,2,40,'跟着画面动起来，看到“停”就保持原样。每次恢复时换一个动作。','step 原地踏步|freeze 停|twist 转动肩膀|freeze 停|wave 双手挥动|freeze 停','quiz');
 add('sector','掌心翻浪',0,2,48,'全场跟着画面举手。海浪低时手掌向下，海浪高时手掌向上，最后一起拍手。','down 海浪低|up 海浪高|down 又低了|clap 浪花落下','quiz');
 add('pulse814','814 拍手密码',0,2,40,'八下轻拍腿，一下拍手，四下轻拍肩。三个数字连起来，闭上眼睛再试。','lap 拍腿八下|clap 拍手一下|shoulder 点肩四下|think 默数再来');
@@ -126,11 +127,11 @@ puzzle('seat','三代同堂','两位爸爸和两位儿子一起看晚会，为�
 puzzle('light','不用力的本领','什么东西能把整个教室装满，却几乎不占地方，还能被开关请走？','光。灯一亮，整个教室就亮了。');
 add('lucky','幸运免挑战',1,1,12,'这次不用表演！向观众挥挥手，收下掌声，再邀请下一位来选号码。','spark 抽中幸运星|wave 向大家挥手|clap 掌声送给你','lucky');
 add('gift','神秘颁奖嘉宾',1,1,20,'请把“最有感染力的笑容”送给现场一位朋友。邀请大家为获奖者鼓掌。','peek 找到一张笑脸|point 宣布获奖者|clap 一起鼓掌','lucky');
-const filmIds='boys face filter twist boss dialect mood shadow cry'.split(' ');
-const fixedIds='capy tractor love girls final'.split(' ');
+const filmIds='flash face filter dialect mood shadow boss boys cry'.split(' ');
+const fixedIds='capy tractor love twist girls final'.split(' ');
 const eligible=tasks.filter(t=>t.n<=1&&![...filmIds,...fixedIds].includes(t.id)).map(t=>t.id);
 const classic=filmIds.concat('folk finger emoji goat anime buffer animal noodle poker ad laugh band number weatherall inverse pulse814 snack race lucky'.split(' '));
 const byGroup=groups.map((_,i)=>tasks.filter(t=>t.group===i).map(t=>t.id));
-if(tasks.length!==100||new Set(classic).size!==28||classic.some(id=>!book[id]))throw Error('编导本不完整');
+if(tasks.length!==101||new Set(classic).size!==28||classic.some(id=>!book[id]))throw Error('编导本不完整');
 window.Adventures=Object.freeze({groups,tasks,book,classic,byGroup,filmIds,fixedIds,eligible});
 })();

@@ -6,9 +6,9 @@ const {esc}=Media814;
 const clock=ms=>{const n=Math.ceil(Math.abs(ms)/1000);return pad(Math.floor(n/60))+':'+pad(n%60)};
 const tag=g=>g.index===-1?(fixedIds.includes(g.id)?'全班互动':'特别加演'):'第 '+pad(g.index+1)+' 号';
 const players=t=>t.n?'单人':'全班';
-const nextCard={capy:['rules','介绍传花规则'],tractor:['direct:love','听词换向'],love:['direct:girls','校服节拍舞'],girls:['direct:final','倒数，定格！'],final:['award','掌声颁奖']};
+const nextCard={capy:['rules','介绍传花规则'],tractor:['direct:love','听词换向'],love:['direct:twist','举手摇摆舞'],twist:['direct:girls','校服节拍舞'],girls:['direct:final','齐舞定格'],final:['award','掌声颁奖']};
 const movieCount=g=>D.remaining(g).filter(i=>filmIds.includes(g.cards[i])).length;
-const moveOn=g=>nextCard[g.id]||((g.done.length+g.passed.length)>=9||!D.remaining(g).length?['direct:tractor','开车与听词']:null);
+const moveOn=g=>nextCard[g.id]||((g.done.length+g.passed.length)>=9||!D.remaining(g).length?['direct:tractor','骑行与听词']:null);
 const path={
  mic:'M15 4a3 3 0 0 0-6 0v7a3 3 0 1 0 6 0zM5 10a7 7 0 0 0 14 0m-7 7v4m-4 0h8',
  music:'M9 18V5l12-3v14M9 9l12-3M9 18a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0m12-2a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0',
@@ -54,7 +54,7 @@ function boardView(g){
    ${!g.seen.includes(11)&&left===28&&!g.fromDrum?btn('direct:capy','跟跳热身','alt warmBoard','play'):''}
    ${left?btn('drum','击鼓传花','alt','drum'):btn('mix','换一盘','alt','turn')}
    ${left?btn('random',reels?'随机抽视频':'随机抽盒','action','dice'):btn('award','掌声颁奖','action','award')}
-   ${left<=19&&left>0?btn('direct:tractor','开车与听词','alt','play'):''}
+   ${left<=19&&left>0?btn('direct:tractor','骑行与听词','alt','play'):''}
    ${btn('director','主持控制','alt','gear')}`}</div>
   </div>`
 }
@@ -85,7 +85,7 @@ function ceremony(g){
     <div class="hostFaces">${[0,1,2,3,4].map(Paint.face).join('')}</div>
     <p class="brow">${award?'814 欢乐大冒险':tag(g)+' · '+book[g.id].title}</p>
     <h1 class="gTitle">${award?'欢乐颁奖':'挑战成功'}</h1>
-    <p>${award?(completed?'今晚一共完成了 '+completed+' 次挑战！<br>':'')+'把掌声送给每一位参与的同学。':g.id==='snack'?'请领取一份小零食！':fixedIds.includes(g.id)?({capy:'热身完毕，请把花交给第一位同学。',tractor:'车已到站！下一轮只听声音。',love:'听得真准，接下来把节奏交给全班。',girls:'准备好最后一个定格动作了吗？',final:'掌声送给今晚的 814！'})[g.id]:'掌声送给你！本盘已完成 '+g.done.length+' 盒。'}</p>
+    <p>${award?(completed?'今晚一共完成了 '+completed+' 次挑战！<br>':'')+'把掌声送给每一位参与的同学。':g.id==='snack'?'请领取一份小零食！':fixedIds.includes(g.id)?({capy:'热身完毕，请把花交给第一位同学。',tractor:'车已到站！下一轮只听声音。',love:'听得真准，接下来把节奏交给全班。',twist:'跟上了！下一段，校服节拍舞。',girls:'准备好最后一个定格动作了吗？',final:'掌声送给今晚的 814！'})[g.id]:'掌声送给你！本盘已完成 '+g.done.length+' 盒。'}</p>
     <div class="bigOps hostOnly">
     ${award?btn('exit','清唱与合影','action','mic'):next?btn(...next,'action',next[0]==='award'?'award':'play'):g.fromDrum&&D.remaining(g).length?btn('drum','再传一轮','action','drum'):''}
     ${btn('return','返回号码盘',award||next||g.fromDrum?'alt':'action','board')}
@@ -116,7 +116,7 @@ function cardView(g){
   const name=g.clip?'本地视频':t.kind==='listen'?g.builtinSong?'13 · 原片声音':g.track?'音乐模式':'自动口令':riddle?'猜谜时间':t.kind==='tractor'?'跟跳示范':'动作示范';
   const primary=cinema&&teaching&&!v.ended;
   const launch=primary?(v.gate?Films.gateLabel(v.n):play?'暂停示范':v.error?'重试播放':demo?'继续播放':'播放示范'):Films.follow(g)?'全班跟跳':'开始挑战';
-  const top=`<div class="taskTop"><div class="taskId"><strong>${tag(g)}</strong><span>${fixedIds.includes(g.id)?({capy:"树下热身",tractor:"开车与听词",love:"开车与听词",girls:"全班同步舞",final:"全班同步舞"})[g.id]:t.category}</span></div>
+  const top=`<div class="taskTop"><div class="taskId"><strong>${tag(g)}</strong><span>${fixedIds.includes(g.id)?({capy:"树下热身",tractor:"骑行与听词",love:"骑行与听词",twist:"全班同步舞",girls:"全班同步舞",final:"全班同步舞"})[g.id]:t.category}</span></div>
   <div class="taskNav hostOnly">${btn('return','返回号码盘','navB','board')}${btn('pass','跳过本题','navB')}${btn('director','主持控制','navB','gear')}</div>
   <div class="audienceOnly blueTitle">814 欢乐大冒险</div></div>`;
   return `<div class="taskStage ${g.zoom?'zoomed':''} ${live||count||bell?'running':''} ${g.clip?'film':''} ${cinema?'onAir':''}">${top}
@@ -166,11 +166,11 @@ function director(g,api,tab='flow'){
   let m=minutes;
   const view=tab==='flow'?`<div class="gameRoad">${D.timeline.map(([name,len,desc],i)=>{
     const start=time(m);m+=len;
-    const jump=['direct:capy','drum','direct:tractor','direct:girls','award'][i];
-    const lab=['跟跳热身','击鼓传花','开拖拉机','校服节拍舞','掌声颁奖'][i];
+    const jump=['direct:capy','drum','direct:tractor','direct:twist','award'][i];
+    const lab=['跟跳热身','击鼓传花','宿舍摩托秀','举手摇摆舞','掌声颁奖'][i];
     return `<div class="roadRow ${i===next?'roadNow':''}"><div><time>${start}</time><small>${len} 分钟</small></div>
       <div><b>${name}${i===next?' · 建议环节':''}</b><p>${desc}</p></div>
-      <div>${btn(jump,lab,'alt','',i===1&&!left?'disabled':'')}${i===0?btn('rules','介绍规则'):i===2?btn('direct:love','听词换向'):i===3?btn('direct:final','倒数定格'):''}</div></div>`
+      <div>${btn(jump,lab,'alt','',i===1&&!left?'disabled':'')}${i===0?btn('rules','介绍规则'):i===2?btn('direct:love','听词换向'):i===3?btn('direct:girls','校服节拍舞')+btn('direct:final','齐舞定格'):''}</div></div>`
   }).join('')}<div class="roundHelp"><b>一轮 3 分钟</b><span>20 秒　传花选号</span><span>30 秒　看示范</span><span>60 秒　现场挑战</span><span>30 秒　跟做与掌声</span><span>40 秒　机动</span></div></div>`:tab==='reels'?Films.library(g,btn):tab==='deck'?`
   <div class="roundData"><b>第 ${g.round} 盘 · ${g.preset}</b><p>完成 ${g.done.length} 盒，跳过 ${g.passed.length} 盒，还能选 ${left} 盒。加演不占号码。</p></div>
   <div class="deckRow"><div><b>撤销上一条记录</b><p>${recent}</p></div>${btn('undo','撤销','alt','turn',it?'':'disabled')}</div>
@@ -182,7 +182,7 @@ function director(g,api,tab='flow'){
   <label><select aria-label="筛选玩法"><option value="">全部玩法</option><option value="1">单人</option><option value="0">全班</option></select></label></div>
   <p class="libMsg"></p><div class="gameLibrary"></div>`;
   api.open('主持控制 · 欢乐大冒险',`<div class="stageDesk">
-   <div class="bTabs">${[['flow','45 分钟流程'],['reels','16 段视频'],['all','100 题题库'],['deck','本盘管理']].map(([k,n])=>btn('catalog:'+k,n,tab===k?'active':'')).join('')}</div>
+   <div class="bTabs">${[['flow','45 分钟流程'],['reels','16 段视频'],['all',tasks.length+' 题题库'],['deck','本盘管理']].map(([k,n])=>btn('catalog:'+k,n,tab===k?'active':'')).join('')}</div>
    ${view}</div>`,'directorB');
   const box=document.querySelector('.stageDesk');
   box.onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)action(g,api,b.dataset.b)};
@@ -433,12 +433,21 @@ function key(g,api,k){
 function stop(g,stamp){D.stop(g,stamp);Films.stop();release()}
 function release(){screen=null;Media814.stop()}
 function restore(g,stamp){
+  // Upgrade an existing board in place. Never wipe a user's program or challenge log.
+  if(g?.version===4 && !g.placement && Array.isArray(g.cards)){
+    g.placement=2;
+    const first=g.id==='boys'&&g.video?.n===1;
+    g.cards=g.cards.map(id=>id==='twist'?(first?'boys':'flash'):first&&id==='boys'?'flash':id);
+    if(g.id==='twist')g.index=-1;
+    if(first)g.id='flash';
+    if(g.id==='boss'&&g.video?.n===10&&['ready','demo'].includes(g.step)){g.video=D.newVideo(10);g.step='ready';g.at=g.elapsed=0}
+  }
   if(!D.valid(g)){
     const fresh=D.init();
     if(g?.version===3&&g.config){fresh.config=g.config;fresh.backing=g.backing!==false}
     return fresh
   }
-  if(g.video&&!Reel814[g.video.n])D.board(g);
+  if(g.video&&(!Reel814[g.video.n]||!D.sources[g.id]?.includes(g.video.n)))D.board(g);
   g.backing=g.backing!==false;
   D.stop(g,stamp||Date.now());return g
 }

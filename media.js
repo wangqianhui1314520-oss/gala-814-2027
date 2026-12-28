@@ -6,12 +6,13 @@ let dbp,active,request=0,preview,spoken,wordIndex=-1,audioLevel=1,markSession;
 // Site static responses may deliver the complete movie with a zero-length seekable range.
 // Keep at most four recent same-site media Blobs. Local files still use native file: playback.
 const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-6])\.mp4|films\/listen\.m4a|序曲\.m4a|跳跳节拍\.mp3)$/;
+const publicURL=path=>path==='films/10.mp4'&&/^https?:$/.test(window.location?.protocol)?path+'?rev=814d1':path;
 function buffer(path){
   if(!allow.test(path)||!/^https?:$/.test(window.location?.protocol)||!window.fetch||!window.URL?.createObjectURL)return null;
   let entry=prepared.get(path);
   if(entry){prepared.delete(path);prepared.set(path,entry);return entry}
   const control=new AbortController(),timeout=setTimeout(()=>control.abort(),25000);
-  entry=fetch(path,{signal:control.signal,mode:'same-origin',credentials:'same-origin'}).then(async res=>{
+  entry=fetch(publicURL(path),{signal:control.signal,mode:'same-origin',credentials:'same-origin'}).then(async res=>{
     if(!res.ok||res.status===206)throw Error('incomplete');
     const raw=await res.blob();
     if(!raw.size||/text\/html/i.test(raw.type))throw Error('not media');
@@ -37,10 +38,10 @@ function loadPackaged(a,path,ready){
     const retry=event=>{
       if(!url||disposed)return;
       event.stopImmediatePropagation();
-      URL.revokeObjectURL(url);url='';a.src=path;ready?.()
+      URL.revokeObjectURL(url);url='';a.src=publicURL(path);ready?.()
     };
     if(url)a.addEventListener('error',retry,{once:true,capture:true});
-    a.src=url||path;
+    a.src=url||publicURL(path);
     ready?.()
   };
   const pending=buffer(path);

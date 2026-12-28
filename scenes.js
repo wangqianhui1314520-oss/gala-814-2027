@@ -40,23 +40,22 @@ function panels(side=0){
 function intro(s){
  return `${poster()}<div class="hall" id="gate"></div>
  <div class="openCall">${sheep}<strong>814晚会</strong></div>
- <div class="arc">${panels()}</div>
+ ${Spotlight814.layout(guests,ill,face)}
  <div class="openTitle">${badge('二〇二七　·　814晚会')}<h1 class="brushTitle">灯火迎新</h1></div>
  <div class="transport hostOnly">
  <div class="playing">${btn('playpause',icon(s.introPlay?'pause':'play')+(s.introPlay?'暂停':'播放'))}<label class="track"><span></span><input type="range" aria-label="调整序曲进度" id="seek" min="0" max="26.23" step=".01" value="0"></label><time>00:00 / 00:26</time></div>
  ${btn('replay',icon('turn')+'重播') }${btn('story','元旦溯源'+icon('right'),'action')}</div>`
 }
 function chase(root,t){
- let f=Math.floor((t-1.93)/(60/158*8)),step=t<4.96?'gate':t<8.01?'sheep':t<20.16?'gallery':'title';
+ const step=t<4.96?'gate':t<6.065?'sheep':t<21.68?'gallery':'title';
  if(root.dataset.step!==step)root.dataset.step=step;
- const arc=root.querySelector('.arc');
- arc.classList.toggle('reverse',t>14.08);
- arc.querySelectorAll('.leafFrame').forEach((x,i)=>{x.classList.toggle('shine',i===Math.floor((t-8.01)/(.38*3.2))%5);x.classList.toggle('unfold',t>=8.01+i*.38)});
+ if(step==='gallery')Spotlight814.paint(root,t,document.body.classList.contains('lite'));
  const seek=root.querySelector('#seek');if(document.activeElement!==seek||!seek.matches(':active'))seek.value=t;
  const next=root.querySelector('[data-do="story"]'),done=t>=26.12;
  if(next.dataset.done!==String(done)){next.dataset.done=String(done);next.innerHTML=(done?'进入元旦溯源':'跳过开场')+icon('right')}
  const bar=root.querySelector('.track span');bar.style.width=Math.min(100,t/26.23*100)+'%';
- root.querySelector('time').textContent='00:'+pad(Math.floor(t))+' / 00:26'
+ const clock=root.querySelector('time'),text='00:'+pad(Math.floor(t))+' / 00:26';
+ if(clock.textContent!==text)clock.textContent=text
 }
 const stories=[
  {lead:'晨光',title:'一年的第一个早晨',body:'“元”是开始，“旦”是清晨。看，一轮太阳从地平线上升起，刚好写成一个“旦”字。把两个字放在一起，就是新年的开始。',tag:'元 · 开始　　旦 · 清晨',n:7},
@@ -70,7 +69,7 @@ function origin(s){
  return `<div class="storyBack">${ill(a.n)}</div><div class="storyGrid"><div class="storyArt">${art}${sheep}</div>
  <article><div class="storyLabel">元旦溯源　/　0${i+1}　${a.lead}</div><div class="storyTabs hostOnly">${stories.map((e,n)=>`<button data-do="chapter:${n}" aria-current="${i===n?'step':'false'}">${e.lead}</button>`).join('')}</div><h2>${a.title}</h2>
  <p>${a.body}</p><div class="storyFoot">${a.tag}</div>
- <div class="hostOnly storyOps">${btn(i?'back':'home',icon('prev')+(i?'上一页':'首页'))}${btn('advance',(i===stories.length-1?'三色亮幕':'下一页')+icon('right'),'action')}</div></article></div>`
+ <div class="hostOnly storyOps">${btn(i?'back':'home',icon('prev')+(i?'上一页':'首页'))}${btn('advance',(i===stories.length-1?'进入首个节目':'下一页')+icon('right'),'action')}</div></article></div>`
 }
 function album(s){
  let n=s.pic;

@@ -1,0 +1,64 @@
+/* 第一幕：演出画框与画卷相册完全分开，控制台与投影共享同一个音乐时间轴。 */
+#intro .spotStage,#intro .spotBackdrop{position:absolute;inset:0;pointer-events:none;visibility:hidden;opacity:0}
+#intro[data-step=gallery] :is(.spotStage,.spotBackdrop){visibility:visible;opacity:1}
+#intro .spotBackdrop{background:radial-gradient(ellipse at 50% 41%,#aa311699,#4b0414b5 60%,#25030df5),linear-gradient(0deg,#450615ac,transparent);backdrop-filter:blur(11px) saturate(1.2)}
+#intro .spotStage{--hit:.6;display:flex;align-items:center;flex-direction:column;isolation:isolate;z-index:2}
+.spotTrack{position:relative;width:100%;flex:1;min-height:0}
+.spotAura{position:absolute;inset:-19% 0 -13%;background:radial-gradient(ellipse at 50% 53%,#ffdf74b3,#ff88192e 48%,transparent 69%);transform:scale(calc(.885 + var(--hit)*.15));opacity:calc(.36 + var(--hit)*.6)}
+.spotCard{position:absolute;top:50%;left:50%;background:#500d19;transform-origin:center;will-change:transform,opacity;box-shadow:0 20px 48px #19000cc9,0 0 0 2px #ffdc86,0 0 0 6px #6c1a1b,0 0 0 7px #c88039;border-radius:5px}
+.spotCard[aria-hidden=false]{box-shadow:0 22px 60px #19000ed6,0 0 0 2px #ffe49c,0 0 0 6px #741d1d,0 0 0 7px #edb658,0 0 35px #ffad3280}
+.spotMat,.spotShade,.spotArt,.spotSweep{position:absolute;inset:0}
+.spotMat{border-radius:inherit;overflow:hidden}
+.spotArt .picture{width:100%;height:100%;object-fit:contain;display:block}
+.spotArt .pic6{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.spotShade{background:#2c0415}
+.spotSweep{background:linear-gradient(108deg,transparent 27%,#fff4c62b 49%,#ffeda85c 50%,#fff8e420 53%,transparent 66%);mix-blend-mode:screen}
+.spotEdge{position:absolute;inset:-9px auto auto -9px;width:clamp(20px,3vmin,48px);height:clamp(20px,3vmin,48px);border:3px solid #ffe19d;border-width:3px 0 0 3px;border-radius:5px 0 0}
+.spotEdge:after{content:"";position:absolute;inset:-6px auto auto -6px;width:10px;height:10px;transform:rotate(45deg);box-shadow:0 0 10px #ffcd4f;border:1px solid #fff2b8;background:#dc8225}
+.spotEdge.opposite{transform:rotate(180deg);inset:auto -9px -9px auto}
+.spotFoot{display:flex;gap:clamp(10px,1.65vw,36px);align-items:center;justify-content:center;margin-top:clamp(12px,1.8vh,26px);height:clamp(36px,6.2vh,76px);width:96%}
+.spotNames,.spotLegend{display:flex;align-items:center;height:100%;justify-content:center}
+.spotLegend{gap:.6em;color:#ffe2a8;font-size:clamp(18px,2.7vh,42px);font-family:var(--serif);letter-spacing:.16em;text-shadow:0 2px 5px #37000a}
+.spotLegend .cameo{height:88%;width:auto;aspect-ratio:1;flex-shrink:0}
+.spotBars{height:80%;align-items:center;display:flex;gap:clamp(2px,.32vw,7px)}
+.spotBars:last-child{transform:scaleX(-1)}
+.spotBars i{display:block;transform-origin:center;background:linear-gradient(#fdb352,#fff3c1,#ed982e);width:clamp(2px,.23vw,5px);height:100%;border-radius:4px;box-shadow:0 0 6px #ffba4566}
+#intro .transport{z-index:5;bottom:max(2.7dvh,env(safe-area-inset-bottom));max-width:96%}
+#intro .playing{min-width:0}
+#intro .track{position:relative;cursor:pointer}
+#intro .track input{cursor:pointer}
+#intro .openTitle,#intro .openCall{z-index:1}
+#intro .spotStage .spotCard[hidden],#intro .spotLegend[hidden]{display:none!important}
+@media(max-aspect-ratio:3/4){
+ .spotFoot{margin-top:8px}
+ .spotLegend{font-size:clamp(16px,5vw,24px);letter-spacing:.08em}
+ .spotBars{gap:2px}
+ .spotBars i{width:2px}
+ #intro .transport{width:92%;justify-content:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+ #intro .playing{width:100%;display:flex;align-items:center}
+ #intro .track{flex:1;min-width:38px}
+ #intro .transport button{font-size:14px;min-height:36px;padding:.52em .95em}
+ #intro .playing time{font-size:12px}
+}
+@media(max-height:560px){
+ #intro .transport{padding:5px 9px;gap:9px;line-height:1.2;bottom:2%}
+ #intro .transport button{font-size:12px;min-height:29px;padding:.4em .74em}
+ #intro .playing time{font-size:12px}
+ .spotFoot{margin-top:10px;height:26px}
+ .spotLegend{font-size:15px}
+ .spotCard{box-shadow:0 0 0 2px #f8be67}
+ .spotEdge{display:none}
+}
+@media(max-height:430px) and (min-aspect-ratio:4/3){#intro .spotFoot{display:none}}
+.sh-breakClips{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.sh-breakClips button{font-size:clamp(12px,.95vw,16px);line-height:1.4;min-height:38px;padding:.46em .44em;color:#ffe4a9;background:#7c2128;border:1px solid #ffd28180;border-radius:8px}
+.sh-breakClips button:hover{background:#9a2630}
+.sh-breakClips button strong{color:#fff1d5}
+#bridge .bridgeTools{flex-shrink:0}
+#bridge .bridgeWindow{min-height:0}
+@media (max-width:500px){.sh-breakClips button{font-size:13px}}
+#intro .spotCard .picture{user-select:none}
+#intro .spotCard[aria-hidden=true] .spotSweep,.lite #intro .spotSweep{display:none}
+#intro .track:focus-within{outline:2px solid #ffe398;outline-offset:5px;border-radius:10px}
+body.lite #intro .spotBackdrop{backdrop-filter:none;background:radial-gradient(ellipse at center,#a6381b,#490919 75%)}
+@media(max-width:330px){.spotBars{gap:1px}.spotBars i{width:1.5px}}

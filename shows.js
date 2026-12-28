@@ -89,7 +89,7 @@
     const next = p.items[i], count = p.items.length;
     const title = rest ? parts[p.part] : nameOf(item, idx);
     const actor = String(item?.actor || '').trim();
-    const nextTitle = next ? nameOf(next, i) : rest ? '慢慢来 · 换场短片' : '撤台换场';
+    const nextTitle = next ? nameOf(next, i) : rest ? '跟跳热身 · 击鼓传花' : '撤台换场';
     const cue = p.mode === 'cue';
     const action = empty ? '进入换场' : rest ? '舞台已清空' : cue ? '确认开演' :
       next ? '结束，报幕下一项' : '结束，进入撤台换场';
@@ -182,7 +182,7 @@
           '</strong><button type="button" class="sh-edit" data-sh-do="edit">编辑节目单</button></div>' +
         '<div class="sh-now"><span class="sh-status">' + state + '</span>' +
           '<h2>' + esc(d.title) + '</h2>' +
-          '<p>' + (d.empty ? '编辑节目单添加节目，或跳过本场。' : d.rest ? '撤掉道具，准备软花。确认后再播片。' :
+          '<p>' + (d.empty ? '编辑节目单添加节目，或跳过本场。' : d.rest ? '撤道具，备好软花。换场短片可选播。' :
             esc(d.actor || '未填写表演者')) + '</p></div>' +
         '<div class="sh-timer"' + (d.empty ? ' hidden' : '') + '>' +
           '<div class="sh-row"><span data-sh="label">剩余</span><span>计划 ' + clock(d.duration) + '</span></div>' +
@@ -191,6 +191,7 @@
               (p.mode === 'pause' ? '继续计时' : '暂停计时') + '</button>') + '</div>' +
           '<div class="sh-track"><i data-sh="progress"></i></div>' +
         '</div>' +
+        (d.rest ? '<div class="sh-breakClips" aria-label="换场点播"><button data-do="bridge:4" type="button"><strong>花与秋叶</strong> · 6 秒静音</button><button data-do="bridge:2" type="button"><strong>慢慢来</strong> · 16 秒原声</button></div>' : '') +
         '<div class="sh-next"><span>接下来</span><div><strong>' + esc(d.nextTitle) + '</strong>' +
           '<p>' + esc(nextNote) + '</p></div></div>' +
         '<button type="button" class="sh-go" data-sh-do="go">' + d.action + '<span> →</span></button>' +
