@@ -1,0 +1,265 @@
+/* 814 · 传花签、猜词与新年祝福。字号按投影可用空间缩放。 */
+#games .curtainCall .bigOps{flex-wrap:wrap;gap:.8em;max-width:42vw}
+#games .curtainCall .bigOps button{min-width:8.8em}
+#games .ticketStage .invite{font-size:1.14em;font-weight:750;letter-spacing:.04em;color:#ffdb81;line-height:1.42}
+#games .ticketStage .prompt{gap:clamp(8px,1.7dvh,30px)}
+#games .ticketStage .parties{font-size:.92em;gap:1.35em}
+#games .ticketStage .gRule{font-size:1.08em;line-height:1.72}
+#games .ticketStage .taskActions{gap:.88em}
+#games .ticketStage .taskTitle{font-size:clamp(25px,min(3.5vw,6.4dvh),91px)}
+#games .ticketStage blockquote{position:relative;margin:.15em 0;padding:.5em .7em;width:fit-content;border-radius:.38em;color:#fff1c2;font:800 1.34em/1.5 var(--serif);background:linear-gradient(110deg,#5b0b1bbd,#6a121a33);border-left:3px solid #ffca6d}
+#games .poseTask .demoScreen{background:radial-gradient(ellipse at 50% 25%,#ad3320,#4c0819);border-color:#f9bc68}
+#games .poseTask .demoScreen::before,#games .poseTask .demoScreen::after{display:none}
+.posePoster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+#games .poseTask .movie{height:100%}
+#games .liveTask .demoScreen{cursor:default}
+.promptBadge{position:absolute;z-index:2;top:5%;left:50%;transform:translateX(-50%);font:700 clamp(15px,1.6vw,34px)/1.5 var(--serif);letter-spacing:.15em;padding:.22em 1.4em;color:#ffe6a6;background:linear-gradient(100deg,#741323,#aa2528,#781027);border:1px solid #ffcb72;box-shadow:0 0 0 3px #81192c,0 7px 18px #43081970;white-space:nowrap}
+#games .zoomed .movieBar{padding-inline:.4em}
+#games .ticketStage .tapReel{pointer-events:auto}
+#games .ticketStage .tapReel:hover{background:#480d1fd4;border-color:#ffda73}
+#games .ticketStage .tapReel:active{transform:translate(-50%,-50%) scale(.92)}
+#games .boardCommands{width:min(98%,96em);gap:1.22em}
+#games .boardCommands button{min-width:8.8em}
+#games .boardCommands .action{font-size:1.05em}
+#games .bLead{text-align:center}
+.stageDesk .libraryIntro{margin:1em 0}
+.stageDesk .libraryIntro p{margin-top:.25em}
+.stageDesk .stockItem small{font-weight:500}
+.stageDesk .stockItem:disabled{filter:grayscale(.57)}
+/* The host has navigation, the second screen has only the clue and its reveal. */
+#games[data-sub=quiz] .tent{background:radial-gradient(ellipse at 50% 35%,#c33d22 0,#96101f 46%,#510b21 87%,#340516)}
+#games[data-sub=quiz] .prosc{opacity:.64}
+.riddles{height:100%;min-height:340px;display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:1dvh;text-align:center;padding:2.4dvh 5vw 4.6dvh;isolation:isolate}
+.riddles header,.qTop,.qPaper,.qRail,.qCap,.qOps,.qBlank{display:flex;align-items:center;justify-content:center}
+.riddles header{justify-content:space-between;font:600 clamp(16px,1.26vw,34px)/1.3 var(--serif);letter-spacing:.08em;gap:1em}
+.qIndex{color:var(--gold);white-space:nowrap}
+.qIndex b{font-size:1.42em;color:#fff2be;font-variant-numeric:tabular-nums}
+.qTop{gap:2em}
+.qCap{font:700 clamp(15px,1.34vw,32px)/1.6 var(--serif);color:#ffdc95;letter-spacing:.34em;gap:.95em;text-shadow:0 2px 4px #4e001e}
+.qCap i{background:linear-gradient(90deg,transparent,#ffca69);width:4.5em;height:1px;position:relative}
+.qCap i::before{content:"";position:absolute;right:0;top:0;transform:translateY(-50%) rotate(45deg);width:.38em;height:.38em;background:#ffd473}
+.qCap i:last-child{transform:rotate(180deg)}
+.qBody{position:relative;margin:auto;max-width:100%;min-width:0;width:100%}
+#games .riddles h1{position:relative;margin:.08em auto 0;font:900 min(5.3vw,8.05dvh)/1.34 var(--serif);letter-spacing:.105em;padding-left:.1em;color:#ffebad;text-shadow:0 3px 0 #ab3f14,0 6px 18px #4505189c}
+.qPaper{margin:4.15dvh auto 3.45dvh;gap:clamp(12px,2.12vw,72px)}
+.qPaper span{display:grid;place-items:center;position:relative;isolation:isolate;font:normal min(9.35vw,15.15dvh)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;width:1.45em;height:1.58em;padding-bottom:.03em;border-radius:.12em;border:1.5px solid #fff8d9;background:linear-gradient(139deg,#fff8e5,#ffebbd 64%,#ffdda3);box-shadow:inset 0 0 0 3px #f3c776,inset 0 0 0 4px #bd722a8c,0 0 0 3px #a54f22,0 0 0 5px #ffce75,0 .1em .2em #46011982;color:#7a0d1d}
+.qPaper span::before,.qPaper span::after{content:"";position:absolute;top:.109em;left:.11em;width:.067em;height:.067em;background:#ca772c;transform:rotate(45deg);box-shadow:0 0 0 .011em #fff3c9}
+.qPaper span::after{inset:auto .11em .109em auto}
+.qPaper svg{width:1em;height:1em;display:block}
+.riddles:not(.revealed,.hinted) .qPaper span{animation:paperRise .45s cubic-bezier(.21,.8,.27,1.22) backwards;animation-delay:calc(var(--k)*.075s)}
+@keyframes paperRise{from{transform:translateY(.27em) scale(.88);opacity:.15}}
+.qInfo{font-family:var(--serif);font-size:clamp(17px,min(1.85vw,3.4dvh),43px);height:5.65em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.62em}
+.qInfo p{max-width:78vw;letter-spacing:.06em;line-height:1.6;color:#fff3ce;font-weight:600;text-wrap:balance;text-shadow:0 2px 5px #510621}
+.qBlank{gap:.5em}
+.qBlank i{width:2.04em;height:2.04em;border-radius:.26em;background:linear-gradient(45deg,#36031455,#65132266);border:1.6px solid #ffc87694;box-shadow:inset 0 .12em .25em #22041355}
+.qBlank i::before{content:"？";font:600 1.14em/1.85 var(--serif);color:#ffdfa3b5;margin-left:.32em}
+.qInfo b{font:900 2.08em/1.25 var(--serif);color:#ffe59c;letter-spacing:.34em;padding-left:.34em;text-shadow:0 3px 12px #540321;animation:revealText .36s ease-out}
+.qInfo small{display:block;background:#ffe7ad;color:#8b1126;letter-spacing:.26em;text-indent:.26em;padding:.14em 1.12em;border-radius:2em;font-size:.94em;font-weight:bold}
+@keyframes revealText{from{letter-spacing:.55em;opacity:.1;transform:translateY(.18em)}}
+.qRail{gap:clamp(5px,.61vw,14px);margin:1.7dvh auto}
+.qRail i{height:clamp(4px,.6dvh,10px);width:min(1.28vw,2.45dvh);border-radius:10px;background:#fff3b035}
+.qRail .here{background:#fff2b4;width:min(2.23vw,4.5dvh);box-shadow:0 0 10px #ffb445}
+.qRail .read{background:#ffc258c9}
+.qOps{gap:1.4em;font-size:var(--gbtn)}
+#games .qOps .action{min-width:9.6em;min-height:3em}
+.qOps .plainB{padding-inline:.3em;font-size:.98em}
+.watch .riddles,.clean .riddles{padding-block:3.5dvh 6dvh}
+.watch .qPaper span,.clean .qPaper span{font-size:min(11vw,19dvh)}
+.watch .qInfo,.clean .qInfo{font-size:min(2.12vw,3.86dvh)}
+/* Final still. Keep the site controls out of photos on the audience display. */
+#finale .blessing .ender{width:64%;gap:2.1dvh;top:45%}
+#finale .blessing .ender p{color:#fff0c6;font-weight:650;line-height:1.86;letter-spacing:.13em}
+#finale .blessing .brushTitle{font-size:min(10.8vw,18.8dvh);line-height:1.26}
+#finale .blessing .miniSheep{bottom:16%;gap:2.6vw}
+#finale .blessing.photo .ender{top:calc(var(--rail) + 12%)}
+#finale .blessing.photo .brushTitle{font-size:min(6.8vw,12.8dvh)}
+:is(.watch,.clean) #finale .blessing .miniSheep{bottom:9%}
+#finale .rightCollage .sleuthPane{position:relative;inset:auto;display:block;width:min(12vw,24vh);height:17.5%;border:3px solid #ffd78a;box-shadow:0 4px 12px #22020a96;transform:rotate(3deg)}
+#finale .rightCollage .sleuthClip{width:100%;height:100%}
+#finale .rightCollage .sleuthClip img.pic16{max-height:none;max-width:none;width:auto;height:129%;border:none;box-shadow:none;transform:translateX(-34.5%)}
+@media(max-width:1023px){
+ #games .boardCommands{gap:.7em}
+ #games .boardCommands button{min-width:0;letter-spacing:.018em;padding-inline:1.18em}
+ #games .ticketStage .gRule{font-size:1em;line-height:1.58}
+ #games .ticketStage .invite{font-size:1.07em}
+}
+
+@media(orientation:portrait){
+ #games .curtainCall{min-height:0;grid-template-rows:40% 60%}
+ #games .curtainCall .ceremony{gap:1.22dvh;align-self:center}
+ #games .curtainCall .winSeal{width:min(12dvh,28vw)}
+ #games .curtainCall .ceremony h1{font-size:min(12vw,7.6dvh)}
+ #games .curtainCall .ceremony p{line-height:1.56}
+ #games .curtainCall .bigOps{margin-top:1dvh;gap:1.32dvh .75em}
+ #games .curtainCall .bigOps button{min-height:2.72em;padding:.54em 1.15em}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #games .curtainCall{grid-template-rows:36% 64%}
+ #games .curtainCall .ceremony{font-size:14px;gap:.98dvh}
+ #games .curtainCall .bigOps{font-size:13px}
+ #games .curtainCall .winSeal{width:11.3dvh}
+}
+
+@media(max-height:390px) and (orientation:landscape){
+ #stations button{min-height:calc(var(--dock) - 8px);gap:1vw}
+ #stations strong{font-size:clamp(12px,2.12vw,14px)}
+ #stations button>span:nth-child(2){gap:.24em}
+}
+@media(max-height:785px) and (orientation:portrait){
+ #games .howTo{min-height:0;grid-template-rows:28% 72%}
+ #games .howTo .ceremony{gap:1.4dvh}
+ #games .howTo .brow{display:none}
+ #games .howTo .howSteps{gap:1.6dvh}
+ #games .howTo .howSteps p{font-size:clamp(13px,2.14dvh,15px);gap:.7em;line-height:1.55}
+ #games .howTo .howSteps strong{font-size:1.18em}
+ #games .howTo .bigOps{gap:3vw;flex-wrap:nowrap;font-size:clamp(13px,3.95vw,16px)}
+ #games .howTo .bigOps button{padding-inline:1em}
+}
+@media(max-width:780px),(max-aspect-ratio:19/20){
+ #games .ticketStage .prompt{gap:1.18dvh}
+ #games .ticketStage .taskTitle{font-size:clamp(23px,6.55vw,41px)}
+ #games .ticketStage .taskActions .action{min-width:0}
+ #games .ticketStage .parties{font-size:.9em}
+ #games .ticketStage .gRule{letter-spacing:.022em}
+ #games .poseTask:not(.zoomed) .demoScreen{height:min(39dvh,68vw)}
+ #games .poseTask.zoomed .demoScreen{height:calc(94dvh - var(--rail))}
+ #games .curtainCall .bigOps{max-width:90vw}
+ #games .curtainCall .bigOps button{min-width:8.45em}
+ #games .boardCommands{width:96vw;gap:1.6vw}
+ #games .boardCommands button{font-size:clamp(12px,3.49vw,18px);padding-inline:1.5vw}
+ #games .boardCommands button .ico{display:none}
+ #games .bLead{letter-spacing:.01em}
+ .riddles{min-height:430px;gap:1.5dvh;padding:2.25dvh 4vw 5dvh}
+ .riddles header{font-size:clamp(14px,3.5vw,22px)}
+ .qTop{gap:1.18em}
+ #games .riddles h1{font-size:clamp(30px,9.5vw,55px)}
+ .qCap{font-size:clamp(14px,3.65vw,24px);gap:.7em;line-height:2.15}
+ .qPaper{gap:3.2vw;margin:5.25dvh auto 3.7dvh}
+ .qPaper span,.watch .qPaper span,.clean .qPaper span{font-size:12.85vw;border-radius:.16em;height:1.74em;box-shadow:inset 0 0 0 1px #f4ca96,0 0 0 2px #eca548,0 .1em .23em #46011982}
+ .qPaper span::before,.qPaper span::after{width:.08em;height:.08em}
+ .qInfo,.watch .qInfo,.clean .qInfo{font-size:clamp(16px,4.4vw,27px);height:7.6em;gap:.94em}
+ .qInfo p{letter-spacing:.02em;max-width:88vw}
+ .qRail{gap:1.08vw}
+ .qRail i{width:2.65vw}.qRail .here{width:4.2vw}
+ .qOps{gap:1.68vw;font-size:clamp(13px,3.45vw,19px)}
+ #games .qOps :is(.action,.alt){padding:.55em .85em;min-width:0;min-height:3.08em}
+ .qOps .ico{display:none}
+ #finale .blessing .ender{top:43%;width:69%;gap:3.7dvh}
+ #finale .blessing .ender p{font-size:3.5vw;letter-spacing:.035em;line-height:1.95}
+ #finale .blessing .brushTitle{font-size:13.8vw;white-space:nowrap}
+ #finale .blessing .soar{letter-spacing:.065em;font-size:clamp(12px,3.16vw,22px)}
+ #finale .blessing .miniSheep{bottom:23%;gap:4vw}
+ #finale .blessing.photo .brushTitle{font-size:10vw}
+ #finale .rightCollage .sleuthPane{width:14vw}
+}
+@media(max-width:580px){
+ #games .ticketStage .taskId span{display:none}
+ #games .ticketStage .taskNav{font-size:13px;gap:.93em}
+ #games .ticketStage .taskId strong{font-size:13px;padding:.26em .56em}
+ #games .curtainCall .bigOps{gap:1.16em .8em;font-size:14px}
+ #games .ticketStage .movieBar{padding-inline:0}
+ #games .ticketStage .prompt blockquote{font-size:1.2em;padding:.45em .6em}
+ #games .ticketStage .taskActions button{padding-inline:1.12em;font-size:15px}
+ #games .ticketStage .taskActions{gap:.75em}
+}
+@media(max-height:535px) and (min-aspect-ratio:11/10){
+ #games .boardCommands button{font-size:13px;padding-inline:1em}
+ #games .ticketStage .prompt{gap:.98dvh}
+ #games .ticketStage .taskTitle{font-size:clamp(20px,3.5vw,31px)}
+ #games .ticketStage .gRule{line-height:1.48;font-size:14px}
+ #games .ticketStage .invite{font-size:15px}
+ #games .ticketStage .parties{font-size:13px}
+ #games .ticketStage .prompt blockquote{font-size:16px;padding:.3em .47em}
+ #games .ticketStage .taskActions button{font-size:13px}
+ #games .poseTask .demoScreen{height:auto;flex:1}
+ #games .curtainCall .bigOps{max-width:46vw;gap:.6em;font-size:13px}
+ #games .curtainCall .bigOps button{min-width:0;padding:.4em 1.14em}
+ .riddles{min-height:244px;padding:1.1dvh 4vw 3dvh;gap:0}
+ .riddles header{font-size:13px;position:absolute;inset:1.5dvh 4vw auto;z-index:1}
+ .qCap{display:none}
+ #games .riddles h1{font-size:7.46dvh;margin:.54em auto .2em}
+ .qBody{grid-row:2}
+ .qOps{grid-row:3;font-size:13px;gap:1.12em}
+ .qPaper{gap:2.3vw;margin:4dvh auto 2dvh}
+ .qPaper span,.watch .qPaper span,.clean .qPaper span{font-size:15.5dvh;height:1.45em}
+ .qInfo,.watch .qInfo,.clean .qInfo{font-size:clamp(13px,4.2dvh,21px);height:4.98em;gap:.31em}
+ .qInfo b{font-size:1.68em}
+ .qBlank i{width:1.62em;height:1.62em}
+ .qBlank i::before{line-height:1.35}
+ .qRail{margin:1dvh auto}
+ #games .qOps :is(.action,.alt){padding:.34em .98em;min-width:0;min-height:2.4em}
+ #finale .blessing .brushTitle{font-size:16dvh}
+ #finale .blessing .ender{top:43%;gap:1.3dvh}
+ #finale .blessing .ender p{font-size:min(1.8vw,4dvh);line-height:1.48}
+ #finale .blessing .miniSheep{bottom:17.5%;gap:2vw}
+ #finale .blessing .miniSheep .cameo{width:9.3dvh}
+ #finale .blessing .endTools{bottom:3dvh}
+}
+@media(prefers-reduced-motion:reduce){.qInfo b,.qPaper span{animation:none!important}}
+
+/* Give a full portrait its own viewport. No tall JPEG should dictate the grid height. */
+#games .ticketStage .movie{min-height:0}
+#games .ticketStage:not(.zoomed) .demoScreen{max-width:100%}
+#games .curtainCall .bigOps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
+#games .curtainCall .bigOps button{width:100%;min-width:0}
+#games .curtainCall .bigOps button:nth-child(3):last-child{grid-column:1/-1;justify-self:center;width:fit-content}
+#games .curtainCall .bigOps button:first-child{grid-column:1}
+#games .riddles header{text-shadow:0 2px 5px #3d0c14}
+#games[data-sub=quiz] .prosc>b{top:12.4%}
+#games[data-sub=quiz] .prosc>b+b{top:19%}
+#games .riddles .qRail{max-width:100%}
+body.watch .reelProgress,body.clean .reelProgress{display:none}
+#finale .rightCollage .pic6{width:min(12vw,15dvh);height:min(12vw,15dvh);flex:0 0 auto}
+#finale .rightCollage .sleuthPane{flex:0 0 17.5%}
+#finale .rightCollage .sleuthClip img.pic16{left:42%}
+#finale .rightCollage{justify-content:space-between}
+#intro .poster .picture,#finale .poster .picture{height:100%}
+#intro .openCall{top:47%}
+@media(max-aspect-ratio:19/20){
+ #finale .rightCollage .pic6{width:14vw;height:14vw}
+ #finale .leftCollage,#finale .rightCollage{top:calc(var(--rail) + 3dvh);bottom:16%;justify-content:space-evenly}
+ #finale .leftCollage img,#finale .rightCollage>.picture,#finale .rightCollage>.sleuthPane{flex:none;width:14vw;height:14vw;box-shadow:0 .24em .7em #25050bcc}
+ #finale .blessing .ender{top:42%}
+ #finale .blessing .miniSheep{bottom:20%}
+ #finale .blessing .miniSheep .cameo{width:min(8.2vw,6vh)}
+ #finale .blessing .endTools{bottom:6%}
+ #games .ticketStage .taskTitle{font-size:clamp(23px,6.35vw,42px)}
+ #games .boardGame .bLead{padding-inline:5vw}
+ #games .boardGame .bLead:before,#games .boardGame .bLead:after{display:none}
+ #games[data-sub=quiz] .prosc>b{top:11%}
+ #games .poseTask:not(.zoomed) .movie{height:auto}
+}
+@media(max-height:535px) and (min-aspect-ratio:11/10){
+ #games .curtainCall .ceremony,#games .drumShow .ceremony{gap:1.2dvh;font-size:clamp(13px,3.8dvh,17px)}
+ #games .curtainCall .ceremony h1,#games .drumShow .ceremony h1{font-size:9.3dvh}
+ #games .ceremony p{line-height:1.5}
+ #games .curtainCall .winSeal{width:13.4dvh}
+ #games .drumShow .ceremony .cameo{width:10.5dvh}
+ #games .curtainCall .bigOps{gap:1.67dvh 1.33vw;margin-top:1.5dvh}
+ #games .curtainCall .bigOps button{min-height:2.48em;line-height:1.2;font-size:13px;padding:.32em 1.18em}
+ #games .ticketStage .movieBar{font-size:13px}
+ #games .ticketStage .movieBar .moviePlay{font-size:13px}
+ #games .poseTask:not(.zoomed) .demoScreen{height:auto}
+ #games .ticketStage .taskBody{min-height:0}
+ #games .ticketStage.zoomed .movie{height:100%}
+ #games .ticketStage.zoomed .demoScreen{flex:1;height:auto}
+ #games .ticketStage .promptHello{display:none}
+}
+@media(max-height:380px) and (min-aspect-ratio:11/10){
+ #games .boardGame,#games .ticketStage{min-height:260px}
+ #games .curtainCall .bigOps .ico{display:none}
+ #games .curtainCall .bigOps button{font-size:12px}
+ #games .ceremony .brow{display:none}
+ #games .drumShow .ceremony{gap:1.6dvh}
+ #games .drumShow .ceremony small{font-size:12px}
+}
+@media(max-width:370px) and (orientation:portrait){
+ #games .boardCommands button{font-size:12px}
+ #games .ticketStage .taskNav{gap:.62em}
+ #games .ticketStage .taskNav .navB{font-size:12px}
+ #games .ticketStage .taskTop .taskId strong{font-size:12px}
+ #games .ticketStage .gRule{font-size:15px}
+ #games .qTop .navB{font-size:12px}
+ #games .qOps :is(.action,.alt){padding-inline:.65em}
+ #games .poseTask:not(.zoomed) .demoScreen{height:32dvh}
+}

@@ -7,124 +7,152 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const blend=(a,b,p)=>a+(b-a)*p;
 // The first 58 rows of 06 are blank paper. Keep the file untouched and frame just the drawing.
-const ratios=[0,1976/1080,2000/1055,2000/1080,1080/1825,1618/1080,1503/1080,2000/1018,1440/1018,1440/1020,1440/758];
-const names=['','迎春长街','古巷灯影','喜羊羊登场','银发微光','金光贺岁','新春合影','云端草原','客厅舞狮','灯火街市','红装舞台'];
-const mascot=[0,1,2,0,0,2,3,4,4,1,3];
+const ratios=[0,1976/1080,2000/1055,2000/1080,1080/1825,1618/1080,1503/1080,2000/1018,1440/1018,1440/1020,1440/758,0,0,0,0,0,1886/837];
 const F=x=>x.toFixed(3);
 function energy(t) {
  const p=Math.max(0,(t-5.8)*40),i=Math.floor(p);
  return blend(mixSamples[i]||0,mixSamples[i+1]||0,p-i)/100;
 }
+const order=Object.freeze([9,3,10,2,8,1,16,6,4,5]);
+const labels=['灯火街市','喜羊羊登场','红装舞台','古巷灯影','客厅舞狮','迎春长街','草原小侦探','新春合影','银发微光','金光贺岁'];
+// Stage positions in the supplied 26.23-second recording, not wall-clock timers.
 function timing(t,lite=false){
- let slot=0;
- while(slot<9&&t>=cuts[slot+1])slot++;
- const next=cuts[slot+1],handoff=(slot===9||lite)?0:smooth((t-next+.44)/.44);
- const pos=slot+handoff;
- const selected=Math.min(9,Math.round(pos));
- const rise=lite?1:smooth((t-6.065)/.415);
- const out=lite?0:smooth((t-21.29)/.39);
- const e=lite?0:energy(t);
- const beat=(t-8)*158/60;
- return {slot,pos,selected,rise,out,e,beat};
+ const stage=t<1.93?'gate':t<4.21?'front':t<6.48?'reverse':t<21.68?'solo':'title';
+ let slot=-1;
+ if(stage==='solo'){slot=0;while(slot<9&&t>=cuts[slot+1])slot++}
+ const p=slot<0?0:(t-cuts[slot])/(cuts[slot+1]-cuts[slot]);
+ const rise=slot<0?0:lite?1:smooth(p/.205)*smooth((1-p)/.18);
+ return {stage,slot,p,rise,hit:lite?0:energy(t),beat:(t-8)*158/60}
 }
-function layout(order,ill,face){
- const cards=order.map((n,i)=>'<figure class="spotCard" data-no="'+n+'" aria-hidden="true">'+
-  '<div class="spotMat"><div class="spotArt">'+ill(n)+'</div><div class="spotShade"></div><div class="spotSweep"></div></div>'+
-  '<i class="spotEdge"></i><i class="spotEdge opposite"></i></figure>').join('');
- const list=order.map(n=>'<span class="spotLegend">'+face(mascot[n])+'<strong>'+names[n]+'</strong></span>').join('');
+function layout(ill,face,ornament){
+ const cards=order.map((n,i)=>`<figure class="spotCard" data-no="${n}" aria-hidden="true">
+   <div class="spotMat"><div class="spotArt">${ill(n)}</div>
+   <div class="spotShade"></div><div class="spotSweep"></div></div>
+   ${ornament}<div class="spotSeal">${face(i%5)}</div></figure>`).join('');
  const wave='<span class="spotBars" aria-hidden="true">'+('<i></i>'.repeat(13))+'</span>';
- return '<div class="spotBackdrop" aria-hidden="true"></div>'+
-  '<div class="spotStage"><div class="spotTrack" aria-label="开场画卷"><div class="spotAura"></div>'+cards+'</div>'+
-  '<div class="spotFoot">'+wave+'<div class="spotNames">'+list+'</div>'+wave+'</div></div>';
+ return `<div class="spotBackdrop" aria-hidden="true"></div>
+   <div class="spotStage"><div class="spotTrack" aria-label="开场画卷"><div class="spotAura"></div>${cards}</div>
+   <div class="spotFoot">${wave}<div class="spotNames"></div>${wave}</div></div>`
 }
 let cache;
 function elements(root){
- if(cache&&cache.stage.parentNode===root)return cache;
- const stage=root.querySelector('.spotStage');
- const list=sel=>Array.from(stage.querySelectorAll(sel));
- cache={stage,rail:stage.querySelector('.spotTrack'),cards:list('.spotCard').map(el=>({el,shade:el.querySelector('.spotShade'),sweep:el.querySelector('.spotSweep'),n:+el.dataset.no})),
-  player:root.querySelector('.transport'),foot:stage.querySelector('.spotFoot'),aura:stage.querySelector('.spotAura'),back:root.querySelector('.spotBackdrop'),
-  names:list('.spotLegend'),bars:list('.spotBars i'),styleKey:'',active:-1};
- return cache;
+ if(cache?.stage.parentNode===root)return cache;
+ const stage=root.querySelector('.spotStage'),list=sel=>[...stage.querySelectorAll(sel)];
+ cache={stage,rail:stage.querySelector('.spotTrack'),cards:list('.spotCard').map(el=>({
+   el,n:+el.dataset.no,pic:el.querySelector('.spotArt img'),shade:el.querySelector('.spotShade'),
+   sweep:el.querySelector('.spotSweep'),seal:el.querySelector('.spotSeal')})),
+   player:root.querySelector('.transport'),foot:stage.querySelector('.spotFoot'),aura:stage.querySelector('.spotAura'),
+   back:root.querySelector('.spotBackdrop'),name:stage.querySelector('.spotNames'),bars:list('.spotBars i'),
+   call:root.querySelector('.openCall'),gate:root.querySelector('#gate'),title:root.querySelector('.openTitle'),
+   cameos:[...root.querySelectorAll('.openBadges .cameo')],active:null};
+ return cache
 }
 function measure(root,c){
- const key=[innerWidth,innerHeight,window.visualViewport?.height,document.body.className,c.player.offsetTop,c.player.offsetHeight].join('/');
- if(c.styleKey===key)return;
- c.styleKey=key;
- const H=root.clientHeight,W=root.clientWidth;
- const top=document.getElementById('topbar')?.offsetHeight||0;
+ const H=root.clientHeight,W=root.clientWidth,top=document.getElementById('topbar')?.offsetHeight||0;
  const bottom=c.player.offsetHeight?Math.max(0,H-c.player.offsetTop):0;
- c.stage.style.top=(top+Math.max(7,H*.018))+'px';
- c.stage.style.bottom=(bottom+Math.max(7,H*.018))+'px';
- const rw=c.rail.clientWidth,rh=c.rail.clientHeight;
- c.w=rw;c.h=rh;c.tall=rh>rw*1.15;
- const compact=W/H<1;
- const maxW=rw*(compact?.876:.72);
- const maxH=rh*.937;
- for(const a of c.cards){
-   const ratio=ratios[a.n],w=Math.min(maxW,maxH*ratio);
-   a.w=w;a.h=w/ratio;
-   a.el.style.width=w+'px';a.el.style.height=a.h+'px';
-   if(a.n===6){
-     const photo=a.el.querySelector('.picture');
-     photo.style.width=a.h+'px';photo.style.height=(a.h*1561/1080)+'px';
-     photo.style.left=(w*.5-a.h*29/1080)+'px';
-   }
+ const key=[W,H,top,bottom,document.body.className].join(':');
+ if(c.key===key)return;
+ c.key=key;
+ c.stage.style.top=(top+Math.max(7,H*.017))+'px';
+ c.stage.style.bottom=(bottom+Math.max(7,H*.014))+'px';
+ const w=c.w=c.rail.clientWidth,h=c.h=c.rail.clientHeight;
+ const stacked=w<h*.97;
+ const unit=stacked?Math.min(w*.288,h*.219):Math.min(w*.175,h*.418);
+ c.cards.forEach((a,i)=>{
+   const j=i%5,topRow=j<3,idx=stacked?(topRow?j-1:j-3.5):j-2;
+   a.ow=unit;a.oh=stacked?Math.min(h*.382,unit*1.67):Math.min(h*.768,unit*2.12);
+   a.ox=idx*unit*(stacked?1.1:1.115);
+   a.oy=stacked?(topRow?-.266:.253)*a.oh*2.37+h*.014*Math.abs(idx):a.oh*(.039*Math.abs(idx)-.055);
+   a.yaw=idx*-6.5;a.roll=idx*(stacked?2.5:1.65);
+   const ratio=ratios[a.n];
+   a.w=Math.min(w*(stacked?.9:.759),h*.925*ratio);
+   a.h=a.w/ratio
+ })
+}
+// Preserve the complete illustration area of the two exception files without
+// resampling the originals or stretching them during the change of aspect ratio.
+function mat(a,w,h,r){
+ const pic=a.pic;
+ if(a.n===16){
+   const k=Math.max(w/1886,h/837);
+   pic.style.width=2327*k+'px';pic.style.height=1080*k+'px';
+   pic.style.left=Math.min(-7*k,Math.max(w-1894*k,w*.44-blend(727,821,r)*k))+'px';
+   pic.style.top=-9*k+'px'
+ }else if(a.n===6){
+   const k=Math.max(w/1503,h/1080);
+   pic.style.width=1080*k+'px';pic.style.height=1561*k+'px';
+   pic.style.left=(w*.5-29*k)+'px';pic.style.top=h*.5+'px'
  }
 }
-function paint(root,t,lite){
- const c=elements(root);
- measure(root,c);
- if(!c.w||!c.h)return;
- if(t===c.t&&lite===c.lite&&c.lastKey===c.styleKey)return;
- c.t=t;c.lite=lite;c.lastKey=c.styleKey;
- const {slot,pos,selected,rise,out,e,beat}=timing(t,lite);
- const focus=1-Math.abs(pos-selected);
- const wh=Math.min(c.h,c.w),panorama=c.w/c.h;
- if(c.active!==selected){
-   c.active=selected;
-   c.stage.dataset.focus=String(selected+1);
-   c.names.forEach((el,i)=>el.hidden=i!==selected);
-   c.cards.forEach(({el},i)=>el.setAttribute('aria-hidden',String(i!==selected)));
+function paint(root,t,lite=false){
+ const c=elements(root),m=timing(t,lite),{stage,slot,p,rise,hit,beat}=m;
+ const gallery=['front','reverse','solo'].includes(stage);
+ if(gallery)measure(root,c);
+ if(c.prev===t&&c.prevKey===c.key&&c.lite===lite)return;
+ c.prev=t;c.prevKey=c.key;c.lite=lite;
+ const phase=gallery?'gallery':stage;
+ if(root.dataset.step!==phase)root.dataset.step=phase;
+ if(c.stage.dataset.pass!==stage)c.stage.dataset.pass=stage;
+ if(stage==='gate'){
+   c.title.style.opacity='0';
+   const call=lite?+(t>=1.07):smooth((t-1.005)/.33);
+   c.call.style.opacity=F(call);c.call.style.transform=`translate(-50%,-50%) scale(${.88+call*.12})`;
+   c.gate.style.opacity=F(1-call*.95);return
  }
- c.aura.style.setProperty('--hit',F(e));
- c.back.style.opacity=F(smooth(rise*2)*(1-out));
- c.foot.style.opacity=F((lite?1:.22+.78*focus)*rise*(1-out));
- const current=c.cards[slot],upcoming=c.cards[Math.min(9,slot+1)];
- const centerW=blend(current.w,upcoming.w,pos-slot),centerH=blend(current.h,upcoming.h,pos-slot);
- const fan=c.tall?smooth((.81-centerH/c.h)/.34):0;
- const anchor=blend(Math.min(c.w*.433,Math.max(c.w*.297,centerW*.53+c.w*.075)),c.w*.312,fan);
- let halfHeight=0;
- for(let i=0;i<c.cards.length;i++){
-   const a=c.cards[i],el=a.el;
-   const d=(i-pos+15)%10-5,dist=Math.abs(d),side=Math.sign(d);
-   if(dist>2.95){if(!el.hidden)el.hidden=true;continue}
+ c.gate.style.opacity='0';c.call.style.opacity='0';
+ if(stage==='title'){
+   const intro=lite?1:smooth((t-21.68)/.67);
+   c.title.style.opacity=F(intro);
+   c.title.style.transform=`translate(-50%,-50%) scale(${1.1-intro*.1})`;
+   c.cameos.forEach((el,j)=>{
+     const enter=lite?1:smooth((t-21.74-j*.245)/.48);
+     el.style.opacity=F(enter);el.style.transform=`translateY(${(1-enter)*45-Math.sin(enter*Math.PI)*17}%) scale(${.72+enter*.28})`
+   });return
+ }
+ c.title.style.opacity='0';
+ const marker=stage+':'+slot;
+ if(c.active!==marker){
+   c.active=marker;c.stage.dataset.focus=slot<0?'0':String(slot+1);
+   c.name.textContent=slot<0?'全员画卷':labels[slot]
+ }
+ c.aura.style.setProperty('--hit',F(hit));
+ c.back.style.opacity=F(.62+rise*.36);
+ c.foot.style.opacity=F(slot<0?.93:.55+rise*.45);
+ c.bars.forEach((el,k)=>{
+   const j=k%13,swell=lite?.55:Math.abs(Math.cos(beat*3.14-j*.73));
+   el.style.transform=`scaleY(${F(.135+(.25+.59*hit)*(.21+.79*swell)*(.5+j/25))})`
+ });
+ for(let i=0;i<10;i++){
+   const a=c.cards[i],el=a.el,j=i%5,front=i<5;
+   let enter=lite?1:smooth((t-1.93-j*.155)/.58);
+   const turn=lite?+(t>4.62):smooth((t-4.21-j*.156)/.66);
+   // After the overview each selected panel changes its own face; the other
+   // four stay on the arc throughout the forward and return motion.
+   const showFront=slot<0?turn<.5:slot>=j&&slot<5+j;
+   if(showFront!==front||!enter){if(!el.hidden){el.hidden=true;el.setAttribute('aria-hidden','true')}continue}
    el.hidden=false;
-   const p=smooth(1-dist),wing=smooth(dist-1),tail=smooth(dist-2);
-   const swell=lite?0:Math.sin((beat+i*.40)*Math.PI*.5);
-   const lift=lite?0:smooth(1-Math.abs(t-cuts[i]-.045)/.25);
-   const sideWidth=c.w*(panorama>.95?.265:.385);
-   const seat=Math.min(.68,sideWidth/a.w,c.h*.565/a.h)*(1-.24*wing);
-   const scale=blend(seat*(1+e*.025),.968+e*.036+lift*.025,p)*(.62+.38*rise)*(1-out*.55);
-   const x=side*(anchor+(.528*c.w-anchor)*wing+c.w*.19*tail)*(1-p)*(.68+.32*rise)*(1-out*.76);
-   const shelf=fan*Math.min(centerH*.48+c.w*.068,c.h*.242);
-   const y=(1-p)*(wh*(.023+.052*wing+.019*swell)-shelf)+wh*((1-rise)*.25+out*.086-p*(e*.006+.002*swell));
-   const tilt=lite?0:-side*(1-p)*(31+wing*10)+(1-rise)*-28+out*side*14;
-   const roll=lite?0:side*(1-p)*(3.9+fan*4+3.1*wing)+swell*.22;
-   if(c.tall&&dist<2)halfHeight=Math.max(halfHeight,a.h*.5*blend(seat,1.03,p)+a.w*.05*(1-p));
-   el.style.transform='translate(-50%,-50%) translate3d('+F(x)+'px,'+F(y)+'px,0) perspective('+F(Math.max(680,c.w*1.2))+'px) rotateY('+F(tilt)+'deg) rotateZ('+F(roll)+'deg) scale('+F(scale)+')';
-   el.style.zIndex=String(60-Math.round(dist*18));
-   el.style.opacity=F((1-tail)*(.7+.3*p-.22*wing)*rise*(1-out));
-   a.shade.style.opacity=F((1-p)*(.32+.2*wing));
-   a.sweep.style.transform='translateX('+F(-115+230*clamp((t-cuts[i]+.28)/.80))+'%)';
-   a.sweep.style.opacity=lite?'0':F(.52*p);
- }
- const pull=c.tall?Math.max(0,Math.min(c.h*.27,c.h*.5-halfHeight-36)):0;
- c.foot.style.transform='translateY(-'+F(pull)+'px)';
- for(let j=0;j<c.bars.length;j++){
-   const i=j%13,local=lite?.19:energy(t-.014*(12-i));
-   c.bars[j].style.transform='scaleY('+F(.09+(.13+.87*i/12)*(.14+.76*local))+')';
+   const focus=i===slot,r=focus?rise:0;
+   const flip=slot<0?(front?turn:turn-1)*180:0;
+   const width=blend(a.ow,a.w,r),height=blend(a.oh,a.h,r);
+   const swell=lite?0:Math.sin((beat+j*.27)*Math.PI*.5);
+   const glint=focus&&!lite?Math.max(0,1-Math.abs(p-.22)/.15):0;
+   const depth=1+rise*.108*(focus?0:1);
+   const x=blend(a.ox,0,r)*depth,y=blend(a.oy+(1-enter)*c.h*.185+swell*1.7,0,r);
+   const scale=blend(1-.112*rise,.977+hit*.031+glint*.019,r);
+   const yaw=blend(a.yaw+(1-enter)*72+flip,0,r);
+   const roll=(a.roll+.27*swell)*(1-r);
+   el.style.width=width+'px';el.style.height=height+'px';
+   el.style.zIndex=focus?'15':String(5-Math.abs(j-2));
+   el.style.opacity=F(enter);
+   el.style.transform=`translate3d(calc(-50% + ${F(x)}px),calc(-50% + ${F(y)}px),0) perspective(1400px) rotateY(${F(yaw)}deg) rotate(${F(roll)}deg) scale(${F(scale)})`;
+   el.setAttribute('aria-hidden',String(slot!==-1&&!focus));
+   mat(a,width,height,r);
+   a.shade.style.opacity=F(focus?0:rise*.61);
+   a.seal.style.opacity=F((1-rise)*enter);
+   const sweep=slot<0?enter:focus?p:1;
+   a.sweep.style.opacity=F(lite?0:Math.max(0,1-Math.abs(sweep-.26)*3.2)*.37);
+   a.sweep.style.transform='translateX('+((sweep-.26)*430)+'%)'
  }
 }
-window.Spotlight814={layout,paint,timing,cuts};
+window.Spotlight814={layout,paint,timing,cuts,order,labels};
 })();

@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {icon,btn,face}=Paint,modal=$('#panel'),deck=$('#panelContent'),music=$('#opening');
-const store='gala.814.2027.v4',audience=location.hash.startsWith('#screen=');
+const store='gala.814.2027.v5',audience=location.hash.startsWith('#screen=');
 function channelKey(){
  if(audience)return location.hash.slice(8);
  let k=crypto.randomUUID?.()||Math.random().toString(36).slice(2);
@@ -14,12 +14,13 @@ function channelKey(){
 }
 const key=channelKey();
 const pad=n=>String(n).padStart(2,'0');
-const label={bridge:'转场短片',home:'主舞台',intro:'音乐开场',origin:'元旦溯源',shows:'节目表演',games:'互动游戏',finale:'全员谢幕',album:'全员画卷'};
+const label={home:'主舞台',intro:'音乐开场',origin:'元旦溯源',shows:'节目表演',games:'互动游戏',finale:'新年祝福',album:'全员画卷'};
 const make=()=>({v:'home',p:Shows.init(),g:Games.init(),story:0,pic:0,flip:false,photo:false,pose:false,mute:false,vol:75,drum:135,returnV:'home',low:matchMedia('(prefers-reduced-motion:reduce)').matches,start:'19:00',startAt:0,introPlay:false,pos:0,since:0,frozen:0,black:false});
 let s=make(),saved,screenWin=null,friend=false,notifyT,ctx,master,last='',clean=false,drawRoot,sessionReady=false,savedOK=true,iframeKey='',lastScroll=0;
 const old=()=>{try{return JSON.parse(localStorage.getItem(store))}catch{return null}};
 if(!audience){
  saved=old();
+ if(!saved)try{saved=JSON.parse(localStorage.getItem('gala.814.2027.v4'))}catch{}
   if(!saved)try{saved=JSON.parse(localStorage.getItem('gala.814.2027.v3'))}catch{}
  if(!saved)try{
    const legacy=JSON.parse(localStorage.getItem('gala.814.2027.v2'));
@@ -32,20 +33,21 @@ if(!audience){
    const previous=JSON.parse(localStorage.getItem('gala.fireflies.2027.v1'));
     if(previous?.p?.items?.length)s.p=Shows.migrate(previous.p)
  }catch{}
- if(saved?.p?.items?.length&&saved.g&&Object.hasOwn(label,saved.v)){
+ if(saved?.p?.items?.length&&saved.g&&(Object.hasOwn(label,saved.v)||saved.v==='bridge')){
+   const bridgeReturn=saved.bridge?.preview?'games':'shows';
+   if(saved.v==='bridge')saved.v=bridgeReturn;
+   if(saved.returnV==='bridge')saved.returnV=bridgeReturn;
    if(saved.introPlay)saved.introPlay=false;
    // Only restore fields supported by the current host. Preserve the saved show, timer and media.
-   const fields=new Set([...Object.keys(s),'bridge','stamp']);
+   const fields=new Set([...Object.keys(s),'stamp']);
    saved=Object.fromEntries(Object.entries(saved).filter(([key])=>fields.has(key)));
    saved.p=Shows.migrate(saved.p);
-   if(saved.v==='bridge'){
-     if(![2,4].includes(saved.bridge?.video?.n))saved.v='home';
-     else if(!saved.g.placement&&!saved.bridge.preview&&saved.bridge.video.n===4){
-       saved.v='shows';Shows.gotoPart(saved.p,0);saved.bridge=null
-     }else saved.bridge.at=0;
-   }
   saved.g=Games.restore(saved.g,saved.stamp);
-  if((saved.v==='shows'||saved.v==='bridge')&&saved.p.mode==='live'){saved.p.elapsed=Math.max(0,(saved.stamp||Date.now())-saved.p.since)+saved.p.elapsed;saved.p.since=0;saved.p.mode='pause'}
+  if(saved.p.mode==='live'){
+    const end=saved.frozen||saved.stamp||Date.now();
+    if(saved.p.since)saved.p.elapsed+=Math.max(0,end-saved.p.since);
+    saved.p.since=0;saved.p.mode='pause'
+  }
   Object.assign(saved,{black:false,frozen:0});s={...make(),...structuredClone(saved),v:'home',pic:0};
  }else saved=null
 }
@@ -63,7 +65,7 @@ function unlock(){
 }
 function quiet(){Media814.hold();Drum814.stop();for(const a of Object.values(sounds))a.pause();if(master)master.gain.value=0}
 function volume(){
-  Films.volume(audience||s.frozen||s.black||s.mute||!['bridge','games'].includes(s.v)?0:s.vol/100);
+  Films.volume(audience||s.frozen||s.black||s.mute||!(s.v==='games')?0:s.vol/100);
   Media814.setVolume(audience||s.frozen||s.black||s.mute||s.v!=='games'?0:s.vol/100);
  music.muted=s.mute||audience||s.black;music.volume=s.vol/100;
  if(master)master.gain.value=(s.mute||s.frozen||s.black||s.v==='shows'||s.v==='finale')?0:s.vol/100;
@@ -73,9 +75,9 @@ function volume(){
 function foley(name){
  const a=sounds[name];if(a){a.currentTime=0;a.play().catch(()=>{})}
 }
-function locked(){return ['intro','shows','bridge','finale'].includes(s.v)||s.v==='games'&&!!s.g.at&&(s.g.mode==='drum'||s.g.mode==='card')}
+function locked(){return ['intro','shows','finale'].includes(s.v)||s.v==='games'&&!!s.g.at&&(s.g.mode==='drum'||s.g.mode==='card')}
 function sound(name){
-  if(audience||['shows','finale','intro','bridge'].includes(s.v)||s.frozen||s.black)return;
+  if(audience||['shows','finale','intro'].includes(s.v)||s.frozen||s.black)return;
  if(name==='drum'||name==='bell'){Stage3D.pulse();send('pulse')}
  if(name==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38);send('glitter');return}
  if(name==='win'){burst(.4,.32);burst(.67,.25);send('win');if(!s.mute)foley('applause');return}
@@ -134,8 +136,7 @@ window.addEventListener('message',e=>{
   }
   if(type==='disconnected')sessionReady=false;
    if(type==='clock'&&s.v==='intro'&&!s.frozen){s.pos=data.pos;s.since=data.t;s.followAudio=data.run;Paint.chase(drawRoot,playhead())}
-   if(type==='reelClock'&&!s.frozen&&['bridge','games'].includes(s.v))Films.received(data);
-   if(type==='cueClock'&&!s.frozen&&s.v==='games'&&s.g.builtinSong&&s.g.at&&data.step===s.g.step){s.g.at=data.stamp;s.g.elapsed=data.ms}
+   if(type==='reelClock'&&!s.frozen&&(s.v==='games'))Films.received(data);
   if(type==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38)}
   if(type==='ignite')burst(.84,.24);
   if(type==='pulse')Stage3D.pulse();
@@ -214,7 +215,7 @@ function desk(){
  $('#drumGain').oninput=e=>{s.drum=+e.target.value;Drum814.set(s.drum);$('#drumLevel').textContent=s.drum+'%';persist()}
 }
 function guide(){
- open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先编辑连续节目单，再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>表演与游戏</h3><p>T 打开晚会流程。空格键推进当前环节。游戏中 N 优先抽取金色胶片题，也可直接输入两位数 01–28。D 击鼓，L 回号码盘，G 主持控制。K 播放或暂停，R 重播，Z 放大示范，S 跳过，J 为本机音乐标记转身。影片 03 和 05 自动暂停，按 K 揭晓。G 打开「20 段视频」可补播，不占号码。先看 11 树下热身和 20 七色记忆，空格揭晓颜色。抽惩罚时有 11 道视频题，包括 18 和 19 两支单人舞。全班齐舞依次为 06、14、17、12。02 与 04 是撤台换场的点播短片。本场 130 分钟连续演出，时间到只提醒，不自动切走节目。节目音视频由现场独立播放。表演结束后手动进入游戏。先准备一朵软花，停鼓后让接花的同学报号，先看示范，再就地模仿。谢幕不播放歌曲。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
+ open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先编辑连续节目单，再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>开场与表演</h3><p>T 打开晚会流程。序曲同步展开十幅画，片名停下后按空格继续。节目单连续演出，计时到点只提醒。撤台换场保持静音。</p><h3>击鼓传花</h3><p>D 击鼓，空格可提前停鼓。输入两位数 01–28，或按 N 从剩余签里随机抽取。21 张视频签和 7 张现场签均不重复。先读人数，等人到齐，按 K 播放或暂停，R 重播，Z 放大。S 暂缓，L 回号码盘，G 打开主持控制可放回暂缓签。学科签有两关。</p><h3>表情猜词与祝福</h3><p>传花结束后点“表情猜词”。按 I 给提示，空格揭晓，再按一次下一题。← 回上一题。最后一次空格进入全班新年祝福，停留到主持人结束。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
 }
 function edit(){
  open('编排节目','', 'editing');ProgramEditor.open(deck,s.p,p=>{s.p=p;close();commit();toast('节目单已保存')})
@@ -225,14 +226,14 @@ function confirm(text,body,action,yes){
 function api(){
  const [h,m]=s.start.split(':').map(Number);
   return {audience,remote:audience,low:s.low,mute:s.mute,frozen:!!s.frozen,level:s.vol/100,open,close,quiet,toast,persist,patch:send,gameMinute:h*60+m+150,startAt:s.startAt,commit,exit:()=>go('home'),games:askGame,finish:()=>doIt('end'),edit,sound,model:(el,k)=>Stage3D.mount(el,k,s.low),
-    markSeen:n=>{if(!audience&&!s.g.seen.includes(n))s.g.seen.push(n)},afterTitle:()=>go('shows'),preview:n=>startBridge(n,true)}
+    markSeen:n=>{if(!audience&&!s.g.seen.includes(n))s.g.seen.push(n)}}
 }
 function render(){
  const v=s.v,changed=v!==last,prior=last;last=v;
  const sameMode=!changed&&iframeKey===(s.g.mode+':'+s.p.part);
  iframeKey=s.g.mode+':'+s.p.part;
  drawRoot=$('#'+v);lastScroll=sameMode?drawRoot.scrollTop:0;
-  Shows.stop();Stage3D.clear();if(v!=='games')Games.release();if(!['games','bridge'].includes(v))Films.stop();if(s.low)cc.clearRect(0,0,width,height);
+  Shows.stop();Stage3D.clear();if(v!=='games')Games.release();if(v!=='games')Films.stop();if(s.low)cc.clearRect(0,0,width,height);
  if(changed){cc.clearRect(0,0,width,height);clean=false;document.body.classList.remove('clean');if(prior)$('#'+prior).replaceChildren();particles.length=0}
  document.body.dataset.view=v;document.body.classList.toggle('lite',s.low);
  document.body.classList.toggle('frozen',!!s.frozen);document.body.classList.toggle('black',s.black);
@@ -241,7 +242,6 @@ function render(){
  volume();top();
  if(v==='games')Games.render(drawRoot,s.g,{...api(),audience:audience||clean});
   else if(v==='shows')Shows.render(drawRoot,s.p,{...api(),audience:audience||clean});
-  else if(v==='bridge')Films.renderBridge(drawRoot,s.bridge,api());
  else {
   drawRoot.innerHTML=Paint[v](s);
   if(v==='home'){
@@ -251,16 +251,7 @@ function render(){
   if(v==='origin'&&s.story===2)Stage3D.mount($('#theater814'),'theater',s.low);
   if(v==='origin'&&s.story===1)Stage3D.mount($('#date814'),'calendar',s.low);
   if(v==='intro'){Stage3D.mount($('#gate'),'gate',s.low);Paint.chase(drawRoot,playhead())}
-  if(v==='finale'&&s.photo&&!s.pose){burst(.22,.29);burst(.76,.22)}
- }
- if(v==='shows'&&s.p.part===3){Films.prime(4);Films.prime(2)}
- if(v==='bridge'&&s.bridge.video.n===2&&!s.bridge.preview)Films.prime(11);
- if(v==='games'&&s.g.mode==='card'){
-   const id=s.g.id;
-   if(id==='tractor'&&!audience)Media814.buffer('films/listen.m4a');
-   // Warm just the immediate successor during playback, never a whole library of MP4s.
-   const next={capy:20,twist:14,girls:17,salute:12}[id];
-   if(next&&s.g.video&&(s.g.at||s.g.video.ended)&&!navigator.connection?.saveData)Films.prime(next)
+  if(v==='finale'&&!s.low&&!s.pose&&changed){burst(.22,.29);burst(.76,.22)}
  }
  if(changed)drawRoot.classList.remove('rise');
  if(changed&&!s.low&&!s.frozen&&v!=='intro'){void drawRoot.offsetWidth;drawRoot.classList.add('rise')}
@@ -272,10 +263,9 @@ function go(v){
  close();
  if(v!=='album'&&!(lobbyAlbum()&&v==='home'))saved=null;
  sessionReady=true;
-  if(s.v==='bridge'&&v!=='bridge'){s.bridge.at=0;Films.stop()}
   if(s.v==='intro'&&v!=='intro'){waitingOpening=false;music.pause();s.introPlay=false;s.pos=v==='album'?music.currentTime:0}
  if(s.v==='games'&&v!=='games')Games.stop(s.g);
- if((s.v==='shows'||s.v==='bridge'&&!s.bridge?.preview)&&v!=='shows'&&v!=='bridge'&&s.p.mode==='live'){s.p.elapsed+=Math.max(0,Date.now()-s.p.since);s.p.mode='pause';s.p.since=0}
+ if(s.v==='shows'&&v!=='shows'&&s.p.mode==='live'){s.p.elapsed+=Math.max(0,Date.now()-s.p.since);s.p.mode='pause';s.p.since=0}
  if(!s.startAt&&['intro','origin','shows','games'].includes(v))s.startAt=Date.now();
  quiet();s.v=v;if(v==='games')Games.enter(s.g);commit()
 }
@@ -320,25 +310,22 @@ function thaw(){
  let diff=Date.now()-s.frozen;
  if(s.p.since)s.p.since+=diff;
   Games.shift(s.g,diff);
-  if(s.v==='bridge'&&s.bridge.at)s.bridge.at+=diff;
  s.frozen=0;s.black=false;
  if(s.introPlay){s.introPlay=false;play()}commit()
 }
 function part(k){
   Shows.gotoPart(s.p,k,k===3?s.p.items.length-1:0);go('shows')
 }
-function startBridge(n,preview=false){
- if(![2,4].includes(n)||!preview&&(s.v!=='shows'||s.p.part!==3))return;
- s.bridge=Films.bridge(n,preview);go('bridge')
-}
 function askGame(){
  const rest=s.v==='shows'&&s.p.part===3;
- const desc=rest?'确认舞台清空、软花就位。先跟跳热身，再看七色换装猜颜色，最后击鼓传花。':'表演结束、舞台清空后再开始。准备一朵软花，先坐着跟跳，猜完七色换装，再击鼓选号。全班一起玩，约 45 分钟。';
- open(rest?'确认舞台已清空？':'开启互动游戏？',`<p class="askBody">${desc}</p><div class="dialogActions">${btn('close','返回')}${btn('game','进入号码盘')}${btn('warm','跟跳热身','action')}</div>`)
+ const left=Director814.remaining(s.g).length;
+ const desc=left?'道具撤下，准备一朵软花。鼓停时，拿花的同学选一个号码。先看任务，需要朋友就邀请他们一起上场。':'本盘已经抽完，可以在号码盘放回暂缓签，或进入最后的猜词游戏。';
+ open(rest?'舞台清空，准备好了吗？':'击鼓传花',`<p class="askBody">${desc}</p><div class="dialogActions">${btn('close','返回')}${btn('game','进入号码盘')}${left?btn('rulesGame','介绍玩法','action'):btn('quiz','表情猜词','action')}</div>`)
 }
-function warm(){
- Games.stop(s.g);Director814.direct(s.g,'capy',true);Director814.useStock(s.g);
- go('games')
+function gameScene(mode){
+ Games.stop(s.g);Director814.board(s.g);s.g.mode=mode;
+ if(mode==='quiz'&&s.g.quiz.ended)s.g.quiz=Couplets814.restore();
+ go('games');sound('bell')
 }
 function welcome(remote=false){
  if(!remote)send('hello')
@@ -350,10 +337,6 @@ function advance(){
  if(s.v==='intro'){if(s.introPlay)pause();else if(s.pos>=26.12)doIt('story');else play()}
  else if(s.v==='home')start();
   else if(s.v==='origin'){if(s.story<Paint.storyCount-1){s.story++;commit();sound('bell')}else part(0)}
-  else if(s.v==='bridge'){
-    if(!s.bridge.video.ended)Films.toggle(s.bridge,api());
-    else doIt(s.bridge.preview?'backGame':'resumeShow')
-  }
  else if(s.v==='shows')Shows.advance(s.p,api());
  else if(s.v==='games')Games.advance(s.g,api());
  else if(s.v==='finale')doIt(s.photo?'pose':'photo');
@@ -396,7 +379,7 @@ function doIt(cmd){
   case 'swapQuality':s.low=!s.low;commit();desk();break;
   case 'home':
    if(s.v==='home'){close();break}
-   if(s.v==='shows'||s.v==='games'||s.v==='bridge'||s.introPlay)confirm('返回主舞台？','本环节会暂停，节目单和抽签进度保留。','homeNow','返回主舞台');
+   if(s.v==='shows'||s.v==='games'||s.introPlay)confirm('返回主舞台？','本环节会暂停，节目单和抽签进度保留。','homeNow','返回主舞台');
    else go('home');break;
   case 'homeNow':go('home');break;
   case 'start':case 'replay':start();break;
@@ -407,15 +390,13 @@ function doIt(cmd){
   case 'part':part(+n);break;
   case 'story':s.story=0;go('origin');break;
    case 'askGame':askGame();break;
-   case 'bridge':startBridge(+n);break;
-   case 'backGame':go('games');break;
-   case 'warm':warm();break;
-   case 'reelToggle':case 'reelReplay':if(s.v==='bridge')Films.toggle(s.bridge,api(),a==='reelReplay');break;
-  case 'game':Games.stop(s.g);Director814.board(s.g);go('games');sound('bell');break;
+  case 'game':gameScene('board');break;
+  case 'rulesGame':gameScene('rules');break;
+  case 'quiz':gameScene('quiz');break;
   case 'hello':welcome();break;
   case 'album':
    if(s.v==='album'&&!s.pic){leaveAlbum();break}
-   if(s.v==='shows'&&s.p.mode==='live'||s.v==='games'&&s.g.at||s.v==='bridge'||s.introPlay)confirm('暂时切到画卷？','现场播放或计时会暂停，画卷也会显示在观众屏上。','openAlbum','打开画卷');
+   if(s.v==='shows'&&s.p.mode==='live'||s.v==='games'&&s.g.at||s.introPlay)confirm('暂时切到画卷？','现场播放或计时会暂停，画卷也会显示在观众屏上。','openAlbum','打开画卷');
    else enterAlbum();break;
   case 'openAlbum':enterAlbum();break;
   case 'return':leaveAlbum();break;
@@ -448,8 +429,7 @@ window.addEventListener('keydown',e=>{
  if(audience)return;unlock();
  if(e.key===' '&&e.target.closest('button')&&e.target.matches(':focus-visible')&&e.target.closest('#games'))return;
  if(s.frozen){if(['escape','p','b'].includes(k))thaw();return}
-  if(s.v==='bridge'&&['k','r'].includes(k)){e.preventDefault();doIt(k==='k'?'reelToggle':'reelReplay');return}
-  if(s.v==='games'&&(!clean||['k','j','z','r','n','d','l'].includes(k)||/^\d$/.test(k))&&Games.key(s.g,api(),k)){e.preventDefault();return}
+  if(s.v==='games'&&(!clean||['k','j','z','r','n','d','l','i','arrowleft'].includes(k)||/^\d$/.test(k))&&Games.key(s.g,api(),k)){e.preventDefault();return}
  if(k==='escape'){if(clean)hide();else if(s.v==='album')doIt(s.pic?'album':'return');return}
  if(k==='t')return schedule();
  if(k===' '||k==='arrowright'){e.preventDefault();advance()}
@@ -491,12 +471,11 @@ function tick(){
  if(!drawRoot||s.frozen)return;
  if(s.v==='shows')Shows.tick(drawRoot,s.p,{...api(),audience:audience||clean});
   else if(s.v==='games')Games.tick(drawRoot,s.g,api())
-  else if(s.v==='bridge')Films.tick()
 }
 function loop(t){
  requestAnimationFrame(loop);if(s.frozen||document.hidden||t-frameT<(s.low?64:s.v==='intro'?14:31))return;
  const d=Math.min(3,(t-frameT)/16.7);frameT=t;const sec=t/1000;
- if(s.v==='intro'){const time=playhead();Paint.chase(drawRoot,time);if(time<5.1)Stage3D.frame(time)}
+ if(s.v==='intro'){const time=playhead();Paint.chase(drawRoot,time);if(time<2.12)Stage3D.frame(time*2.58)}
  else Stage3D.frame(sec);
  if(s.v==='games')Games.frame();
  dust(sec,d)
@@ -511,7 +490,7 @@ setInterval(()=>{
  if(audience)return;
  if(friend&&screenWin?.closed){friend=false;top();if($('#connect'))$('#connect').textContent='打开观众屏'}
 
- if(!s.frozen&&((s.v==='shows'&&s.p.mode==='live')||s.introPlay||s.v==='bridge'||s.v==='games'&&s.g.sessionAt))persist()
+ if(!s.frozen&&((s.v==='shows'&&s.p.mode==='live')||s.introPlay||s.v==='games'&&s.g.sessionAt))persist()
 },950);
 window.addEventListener('pagehide',()=>{if(!audience){send('disconnected');if(!s.frozen&&!saved)persist()}});
 // Direct access to a picture is a visit to the album, never a new session.

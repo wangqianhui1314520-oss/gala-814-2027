@@ -5,8 +5,8 @@ const D=Director814,V='814.showcase.local.v1',cache=new Map();
 let dbp,active,request=0,preview,audioLevel=1,markSession;
 // Site static responses may deliver the complete movie with a zero-length seekable range.
 // Keep at most four recent same-site media Blobs. Local files still use native file: playback.
-const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-9]|20)\.mp4|films\/listen\.m4a|序曲\.m4a|跳跳节拍\.mp3)$/;
-const publicURL=path=>path==='films/10.mp4'&&/^https?:$/.test(window.location?.protocol)?path+'?rev=814d1':path;
+const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-9]|2[01])\.mp4|序曲\.m4a|跳跳节拍\.mp3)$/;
+const publicURL=path=>/^films\/(04|10|13|21)\.mp4$/.test(path)&&/^https?:$/.test(window.location?.protocol)?path+'?rev=814g1':path;
 function buffer(path){
   if(!allow.test(path)||!/^https?:$/.test(window.location?.protocol)||!window.fetch||!window.URL?.createObjectURL)return null;
   let entry=prepared.get(path);
@@ -29,6 +29,12 @@ function seekable(a,t){
   return false
 }
 function loadPackaged(a,path,ready){
+  // GitHub Pages supports byte ranges. Let the decoder start these fast-start MP4s
+  // on the first frames instead of waiting for a full Blob on a slow classroom link.
+  // The offline file and simple HTTP rehearsal-server paths remain unchanged.
+  if(window.location?.protocol==='https:'&&allow.test(path)&&path.endsWith('.mp4')){
+    a.src=publicURL(path);ready?.();return ()=>{}
+  }
   let disposed=false,url;
   const use=blob=>{
     if(disposed)return;
@@ -118,37 +124,18 @@ function hold(){backing?.pause();active?.node.pause();preview?.pause()}
 function mediaTime(g,t=Date.now()){
   if(['ready','count'].includes(g.step)||!g.duration)return 0;
   const pos=D.elapsed(g,t)/1000;
-  return g.track&&(g.builtinSong||g.step!=='demo')?Math.min(pos,g.duration):pos%g.duration
+  return g.track&&g.step!=='demo'?Math.min(pos,g.duration):pos%g.duration
 }
 function pump(g){
   updateScore(g);
-  if(active?.loading){
-    if(g.at&&g.builtinSong&&['demo','live'].includes(g.step)){
-      const now=Date.now();g.at=now;
-      if(now-(active.last||0)>220){active.patch('cueClock',{ms:g.elapsed,stamp:now,step:g.step});active.last=now}
-    }
-    return
-  }
   if(!active)return;
   const a=active.node;
   const playing=g.at&&['demo','live'].includes(g.step);
   const at=mediaTime(g);
-  a.playbackRate=g.speed;a.loop=!g.track||g.step==='demo'&&!g.builtinSong;
-  if(g.builtinSong&&playing&&active.started===g.step){
-    // Audio, rather than a background timer, controls the four switch cues.
-    const now=Date.now();
-    if(!a.seeking&&!active.failed){
-      g.elapsed=a.ended?g.duration*1000:a.currentTime*1000;g.at=now;
-      if(now-(active.last||0)>220){
-        active.patch('cueClock',{ms:g.elapsed,stamp:now,step:g.step});active.last=now
-      }
-      if(a.ended)return
-    }
-  }else if(a.readyState>=1&&seekable(a,at)&&Math.abs(a.currentTime-at)>.12&&!a.seeking){
+  a.playbackRate=g.speed;a.loop=!g.track||g.step==='demo';
+  if(a.readyState>=1&&seekable(a,at)&&Math.abs(a.currentTime-at)>.12&&!a.seeking){
     try{a.currentTime=at}catch{}
   }
-  if(!playing)active.started='';
-  else if(!active.started)active.started=g.step;
   if(!playing){a.pause();return}
   if(a.paused&&!active.pending&&!active.failed){
     const item=active;
@@ -160,11 +147,11 @@ function pump(g){
   }
 }
 function attach(root,g,api){
-  scoreOwner=!api.remote;scoreSoft=g.id==='love';blocked=false;
+  scoreOwner=!api.remote;scoreSoft=false;blocked=false;
   if(scoreOwner&&g.backing&&D.scoreable(g))ensureBeat();
   if(!g.clip&&!g.track||g.track&&api.remote){stop(false);updateScore(g);return}
   backing?.pause();
-  const key=g.id+':'+(g.builtinSong?'814listen':g.file)+':'+g.duration;
+  const key=g.id+':'+g.file+':'+g.duration;
   const area=root.querySelector('.demoScreen');
   const failed=msg=>{
     if(!area?.isConnected)return;
@@ -177,14 +164,12 @@ function attach(root,g,api){
       area.appendChild(active.node)
     }
     active.silent=api.remote||g.mutedDemo&&!g.track;
-    active.started='';active.patch=api.patch;
     setVolume(api.remote||api.mute||api.frozen?0:api.level);active.failed=false;active.fail=failed;
-    if(g.builtinSong&&active.node.readyState>=1&&seekable(active.node,mediaTime(g))){try{active.node.currentTime=mediaTime(g)}catch{}}
     pump(g)
   };
   if(active?.key===key){mount();return}
   stop(false);const revision=++request;
-  (g.builtinSong?Promise.resolve('films/listen.m4a'):get(g.id,api.remote)).then(file=>{
+  get(g.id,api.remote).then(file=>{
     if(request!==revision||!area?.isConnected)return;
     if(!file){
       if(api.remote){failed('本机未找到视频，显示动作示范');return}
@@ -192,24 +177,13 @@ function attach(root,g,api){
       g.clip=g.track=false;D.phase(g,'ready');api.commit();
       api.toast(music?'本机音频不可用，已切换屏幕口令':'本机视频不可用，已切换动作示范');return
     }
-    const a=document.createElement(g.track?'audio':'video'),url=g.builtinSong?file:URL.createObjectURL(file);
-    a.playsInline=true;a.preload='auto';a.disablePictureInPicture=true;a.setAttribute('aria-label',g.builtinSong?'听词原声':'本地示范');
+    const a=document.createElement(g.track?'audio':'video'),url=URL.createObjectURL(file);
+    a.playsInline=true;a.preload='auto';a.disablePictureInPicture=true;a.setAttribute('aria-label','本地示范');
     const item=active={key,node:a,url};a.onerror=()=>{
-      if(g.builtinSong&&a.src.startsWith('blob:'))return;
       if(active!==item)return;
-      if(g.builtinSong&&!api.remote){g.builtinSong=g.track=false;g.marks=[];g.duration=0;D.phase(g,'ready');api.commit();api.toast('原声未加载，已切到词卡。可在声音设置中重新选择。');return}
       item.failed=true;item.fail('媒体读取失败，请切换内置示范')
     };
-    if(g.builtinSong){
-      item.loading=true;
-      a.onloadedmetadata=()=>{
-        if(active!==item)return;
-        item.loading=false;
-        if(g.at&&['demo','live'].includes(g.step))g.at=Date.now();
-        if(g.elapsed>50&&seekable(a,mediaTime(g)))a.currentTime=mediaTime(g);
-      };
-      item.clean=loadPackaged(a,url)
-    }else a.src=url;
+    a.src=url;
     mount()
   })
 }
@@ -227,7 +201,7 @@ function fromLRC(txt,keyword,duration){
   return uniqueMarks(marks,duration)
 }
 function addMark(g){
-  if(g.builtinSong||!g.track||!g.at||!['live','demo'].includes(g.step))return;
+  if(!g.track||!g.at||!['live','demo'].includes(g.step))return;
   g.marks=uniqueMarks([...g.marks,mediaTime(g)],g.duration);D.remember(g)
 }
 function configure(g,api){
@@ -235,7 +209,6 @@ function configure(g,api){
   const token=markSession={};let chosen=null,marks=g.marks.slice(),changed=false,read=0;
   const good=()=>token===markSession&&id===g.id;
   api.open(isMusic?'听到关键词就换向':'本题的动作示范',`<div class="mediaEdit">
-    ${D.sources[g.id]||isMusic?`<div class="resetReel"><span>${isMusic?'13 · 原片声音，已标记四处换向':'本场视频 · '+D.sources[g.id].map(D.pad).join(' + ')}</span><button id="useReel" class="alt">${isMusic?'用本场原声':'用本场视频'}</button></div>`:''}
   ${isMusic?`<label class="cueWord">目标字词 <input id="keyword" value="${esc(g.cue)}" maxlength="6" placeholder="爱"></label>
     <p>选本机音乐后，试听时每听到一次目标字就点「记一个换向」。也可以导入带时间的 LRC，再校准到字。没有标记时，现场按 J 打点。</p>`:
     `<p>可为「${esc(Adventures.book[id].title)}」单独绑定横屏或竖屏视频。挑战时跟随示范循环，内置动作随时可以切回。</p>`}
@@ -247,9 +220,6 @@ function configure(g,api){
     <div class="dialogActions"><button id="dropAsset" class="alt" ${g.file?'':'hidden'}>移除文件</button><button id="useBuiltin" class="alt">${isMusic?'用屏幕口令':'小羊示范'}</button><button id="bindAsset" class="action" disabled>${isMusic?'使用音乐':'使用视频'}</button></div></div>`,'assetEditor');
   const $=q=>document.querySelector('#panel '+q);
   const msg=s=>{if(good())$('#mediaStatus').textContent=s};
-  if($('#useReel'))$('#useReel').onclick=()=>{
-    D.useStock(g);D.phase(g,'ready');g.zoom=false;api.close();api.commit()
-  };
   let stack=[];
   function table(){
     if(!good()||!isMusic)return;
@@ -306,7 +276,7 @@ function configure(g,api){
     if(remove||use&&changed){stop();stored=await store(id,remove?null:chosen)}
     if(!good())return;
     if(!use&&!remove&&changed){file=g.file;duration=g.duration;marks=g.marks}
-    Object.assign(g,{marks,file,duration,track:isMusic&&use,clip:!isMusic&&use,video:null,builtinSong:false});
+    Object.assign(g,{marks,file,duration,track:isMusic&&use,clip:!isMusic&&use,video:null});
     D.remember(g);D.phase(g,'ready');api.close();api.commit();
     api.toast(stored?(remove?'已移除本机素材':use?'已绑定本机素材':'已切回内置示范'):'本地存储不可用，文件仅在当前页有效')
   }

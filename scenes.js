@@ -12,7 +12,7 @@ const path={
  right:'M4 12h16m-6-6 6 6-6 6', prev:'M20 12H4m6-6-6 6 6 6', enter:'M9 5l7 7-7 7', play:'M6 4v16l13-8z', pause:'M8 5v14m8-14v14',clock:'M12 7v5l3 2M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0',turn:'M21 9A9 9 0 1 0 21 15M21 4v5h-5', screen:'M2 4h20v13H2ZM12 17v4M8 21h8'
 };
 const icon=n=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${path[n]||path.enter}" ${n==='play'?'fill="currentColor"':''}/></svg>`;
-const pad=n=>String(n).padStart(2,'0'),img=n=>'素材/'+pad(n)+'.jpg';
+const pad=n=>String(n).padStart(2,'0'),img=n=>'素材/'+pad(n)+'.jpg'+(n===16?'?rev=814g1':'');
 const titles=['','迎春长街','古巷灯影','喜羊羊和蓝衣少年','银发特写','金光贺岁','新春合影','云端草原','客厅舞狮','灯火街市','红装舞台','喜羊羊','美羊羊','懒羊羊','暖羊羊','沸羊羊','草原小侦探'];
 const guests=[9,3,10,2,8,1,7,6,4,5];
 const ill=n=>`<img class="picture pic${n}" src="${img(n)}" alt="${titles[n]}" draggable="false">`;
@@ -21,7 +21,7 @@ const sheep=`<svg class="goat" aria-hidden="true" viewBox="405 460 402 353"><use
 const badge=s=>`<div class="soar"><i></i>${s}<i></i></div>`;
 const btn=(cmd,lab,css='alt')=>`<button class="${css}" data-do="${cmd}">${lab}</button>`;
 const marquee=`<div class="cornerGem" aria-hidden="true">${Array.from({length:4},()=>'<svg viewBox="0 0 54 54"><use href="#meander"/></svg>').join('')}</div>`;
-const hosts=['音乐开场','元旦溯源','节目表演','互动游戏','全员谢幕'];
+const hosts=['音乐开场','元旦溯源','节目表演','传花猜词','新年祝福'];
 const row=s=>`<nav id="stations" aria-label="晚会环节">${hosts.map((x,i)=>`<button type="button" data-do="${['start','story','show','askGame','end'][i]}">${face(i)}<span><small>第${'一二三四五'[i]}幕<time> · ${Flow814.plan(s.start)[Flow814.roots[i]].time}</time></small><strong>${x}</strong></span>${icon('enter')}</button>`).join('')}</nav>`;
 const poster=()=>`<div class="poster">${ill(9)}<div class="wash"></div></div>`;
 function home(s){
@@ -40,16 +40,14 @@ function panels(side=0){
 function intro(s){
  return `${poster()}<div class="hall" id="gate"></div>
  <div class="openCall">${sheep}<strong>814晚会</strong></div>
- ${Spotlight814.layout(guests,ill,face)}
- <div class="openTitle">${badge('二〇二七　·　814晚会')}<h1 class="brushTitle">灯火迎新</h1></div>
+ ${Spotlight814.layout(ill,face,marquee)}
+ <div class="openTitle">${badge('二〇二七　·　814晚会')}<h1 class="brushTitle">灯火迎新</h1><div class="openBadges">${[0,1,2,3,4].map(face).join('')}</div></div>
  <div class="transport hostOnly">
  <div class="playing">${btn('playpause',icon(s.introPlay?'pause':'play')+(s.introPlay?'暂停':'播放'))}<label class="track"><span></span><input type="range" aria-label="调整序曲进度" id="seek" min="0" max="26.23" step=".01" value="0"></label><time>00:00 / 00:26</time></div>
  ${btn('replay',icon('turn')+'重播') }${btn('story','元旦溯源'+icon('right'),'action')}</div>`
 }
 function chase(root,t){
- const step=t<4.96?'gate':t<6.065?'sheep':t<21.68?'gallery':'title';
- if(root.dataset.step!==step)root.dataset.step=step;
- if(step==='gallery')Spotlight814.paint(root,t,document.body.classList.contains('lite'));
+ Spotlight814.paint(root,t,document.body.classList.contains('lite'));
  const seek=root.querySelector('#seek');if(document.activeElement!==seek||!seek.matches(':active'))seek.value=t;
  const next=root.querySelector('[data-do="story"]'),done=t>=26.12;
  if(next.dataset.done!==String(done)){next.dataset.done=String(done);next.innerHTML=(done?'进入元旦溯源':'跳过开场')+icon('right')}
@@ -92,12 +90,13 @@ function album(s){
 }
 function finale(s){
  const photo=s.photo;
- return `${poster()}<div class="tail ${photo?'photo':''}"><div class="ender">
- ${badge(photo?'二〇二七　·　814晚会':'814晚会　·　自由清唱')}
- <h1 class="brushTitle">${photo?'元旦快乐':'欢聚此刻'}</h1>${photo?'':'<p>把最后一首歌，留给此刻的我们。</p>'}</div>
- <div class="leftCollage">${guests.slice(0,5).map(ill).join('')}</div><div class="rightCollage">${guests.slice(5).map(ill).join('')}</div>
+ return `${poster()}<div class="tail blessing ${photo?'photo':''}"><div class="ender">
+ ${badge('二〇二七　·　814晚会')}
+ <h1 class="brushTitle">新年快乐</h1>
+ ${photo?'':'<p>愿 814 的每一位同学和老师，<br>新岁有欢笑，所愿皆成真。</p>'}</div>
+ <div class="leftCollage">${Spotlight814.order.slice(0,5).map(ill).join('')}</div><div class="rightCollage">${Spotlight814.order.slice(5).map(n=>n===16?detective():ill(n)).join('')}</div>
  <div class="miniSheep">${[0,1,2,3,4].map(face).join('')}</div>
- <div class="hostOnly endTools">${photo?btn('back','返回清唱')+btn('pose',icon(s.pose?'turn':'pause')+(s.pose?'继续烟花':'定格合影'),'action')+btn('clean','隐藏操作栏')+btn('wrap','结束晚会'):btn('pose','直接合影')+btn('photo','全员谢幕'+icon('right'),'action')}</div></div>`
+ <div class="hostOnly endTools">${photo?btn('back','返回祝福')+btn('pose',icon(s.pose?'turn':'pause')+(s.pose?'继续烟花':'定格合影'),'action'):btn('photo','全班合影','action')}${btn('clean','隐藏操作栏')}${btn('wrap','结束晚会')}</div></div>`
 }
 window.Paint={artCount,adjacentArt,detective,storyCount:stories.length,icon,btn,ill,img,face,chase,home,intro,origin,album,finale};
 })();

@@ -1,17 +1,13 @@
 /* 只在主控生成随机结果；投影只读时间和序号。时间统一用毫秒、以本机墙钟为准。 */
 (() => {
 'use strict';
-const {book,classic,filmIds,fixedIds,eligible}=Adventures;
+const {book,classic,filmIds}=Adventures;
 const timeline=[
-  ['动画热身',3,'先跟树下的伙伴摆手，再看七天换装猜颜色，最后讲传花规则。'],
-  ['击鼓抽签',27,'约 9 轮，每轮 3 分钟。鼓停时拿花的人选号，金色胶片是视频题。'],
-  ['骑行与听词',8,'先看宿舍摩托秀，坐着握车把。接着只听原声，听到「爱」就翻掌。'],
-  ['全班同步舞',4,'举手摇摆 → 校服节拍 → 敬礼踏步 → 一二三齐舞。全班一起做，不分组。'],
-  ['掌声颁奖',3,'掌声送给每位参与的同学。掌声结束，手动切到清唱与合影。']
+  ['传花规则',2,'准备一朵软花。鼓响传花，鼓停时由拿花的人选一张签。'],
+  ['击鼓传花',33,'28 张签不重复。先读任务，人到齐再放原片。时间到可提前收尾。'],
+  ['表情猜词',10,'共 18 题。看表情猜成语，主持人按需提示、揭晓和换题。']
 ];
-const sources={flash:[1],boys:[15],face:[3],filter:[5],twist:[6],dialect:[7],mood:[8],shadow:[9],boss:[10],capy:[11],final:[12],tractor:[13],girls:[14],cry:[16],salute:[17],antlers:[18],chin:[19],week:[20]};
-const followAlong=['capy','twist','girls','salute','final','antlers','chin'];
-const regularCount=28-filmIds.length;
+const sources=Object.fromEntries(filmIds.map(id=>[id,[book[id].film]]));
 const pad=n=>String(n).padStart(2,'0');
 function shuffle(a){
   const b=a.slice();
@@ -20,23 +16,19 @@ function shuffle(a){
   }
   return b
 }
-function init(prior=null,classicFirst=true){
-  // Keep each film once. Fill the other numbers from the rotating text challenge bag.
-  const left=prior?.bag?.filter((id,i,a)=>eligible.includes(id)&&a.indexOf(id)===i)??shuffle(eligible);
-  const unseen=eligible.filter(id=>!left.includes(id));
-  if(left.length<regularCount)left.push(...shuffle(unseen.filter(id=>!prior?.cards?.includes(id))),...shuffle(unseen.filter(id=>prior?.cards?.includes(id))));
-  const cards=classicFirst?classic.slice():[...filmIds,...left.slice(0,regularCount)];
-  return {version:4,placement:3,carry:false,mode:'board',cards:shuffle(cards),bag:left.filter(id=>!cards.includes(id)),
-    seen:[...new Set(prior?.seen||[])],heard:!!prior?.heard,video:null,builtinSong:false,
-    done:[],passed:[],ledger:[],round:(prior?.round||0)+1,preset:classicFirst?'精选场':'新题场',
-    index:-1,id:'',at:0,elapsed:0,sessionAt:0,sessionMs:0,fromDrum:false,phase:0,
-    speed:1,backing:prior?.backing!==false,zoom:false,track:false,clip:false,answer:false,step:'ready',cue:'爱',marks:[],file:'',duration:0,
-    config:prior?.config||{},queue:[],mutedDemo:false}
+function init(prior=null){
+  return {version:5,mode:'board',cards:shuffle(classic),seen:[],video:null,
+    done:[],passed:[],ledger:[],round:(prior?.round||0)+1,preset:'传花场',
+    index:-1,id:'',at:0,elapsed:0,sessionAt:0,sessionMs:0,fromDrum:false,
+    speed:1,backing:prior?.backing!==false,zoom:false,track:false,clip:false,answer:false,step:'ready',marks:[],file:'',duration:0,
+    config:prior?.config||{},queue:[],mutedDemo:false,lesson:0,quiz:{index:0,hint:false,reveal:false,solved:[],ended:false}}
 }
 function valid(g){
-  return g?.version===4&&Array.isArray(g.cards)&&g.cards.length===28&&new Set(g.cards).size===28&&
-    g.cards.every(i=>book[i]&&!fixedIds.includes(i))&&filmIds.every(i=>g.cards.includes(i)||(g.carry===true&&['antlers','chin'].includes(i)))&&
-    ['ledger','done','passed','seen'].every(k=>Array.isArray(g[k]))
+  return g?.version===5&&Array.isArray(g.cards)&&g.cards.length===28&&new Set(g.cards).size===28&&
+    g.cards.every(i=>classic.includes(i))&&['ledger','done','passed','seen'].every(k=>Array.isArray(g[k]))&&
+    new Set([...g.done,...g.passed]).size===g.done.length+g.passed.length&&
+    [...g.done,...g.passed].every(i=>Number.isInteger(i)&&i>=0&&i<28)&&
+    g.ledger.every(r=>r&&book[r.id]&&(r.index===-1||g.cards[r.index]===r.id))
 }
 const remaining=g=>g.cards.map((_,i)=>i).filter(i=>!g.done.includes(i)&&!g.passed.includes(i));
 const session=(g,t=Date.now())=>g.sessionMs+(g.sessionAt?Math.max(0,t-g.sessionAt):0);
@@ -60,19 +52,14 @@ function stop(g,stamp=Date.now()){
   if(g.step==='count'){g.step='ready';g.elapsed=0}
 }
 function board(g,drum=false){
-  Object.assign(g,{mode:'board',step:'ready',elapsed:0,at:0,answer:false,zoom:false,fromDrum:drum,id:'',index:-1,video:null,builtinSong:false,track:false,clip:false})
+  Object.assign(g,{mode:'board',step:'ready',elapsed:0,at:0,answer:false,zoom:false,lesson:0,fromDrum:drum,id:'',index:-1,video:null,track:false,clip:false})
 }
 function draw(g,n=-1){
   if(g.mode!=='board')return false;
   const pool=remaining(g);
   if(!pool.length||n!==-1&&!pool.includes(n))return false;
   const random=n===-1;
-  if(random){
-    const choices=pool.filter(i=>filmIds.includes(g.cards[i]));
-    const fresh=choices.filter(i=>sources[g.cards[i]].some(n=>!g.seen.includes(n)));
-    const candidates=fresh.length?fresh:choices.length?choices:pool;
-    n=candidates[Math.floor(Math.random()*candidates.length)]
-  }
+  if(random)n=pool[Math.floor(Math.random()*pool.length)];
   const index=pool.indexOf(n);
   g.queue=Array.from({length:19},(_,k)=>pool[(index-18+k+pool.length*20)%pool.length]);
   g.index=n;g.id=g.cards[n];g.mode=random&&pool.length>1?'draw':'gift';start(g);return true
@@ -81,33 +68,32 @@ function chase(g,t=Date.now()){
   const progress=Math.min(1,elapsed(g,t)/2350);
   return g.queue[Math.min(18,Math.floor(19*(1-(1-progress)**1.92)))]
 }
-function drum(g){if(!remaining(g).length)return false;g.mode='drum';g.fromDrum=false;g.length=8000+Math.floor(9001*Math.random());start(g);return true}
-function newVideo(n){return {n,pos:0,gate:false,passed:false,ended:false,error:'',clock:0}}
+function drum(g){if(!remaining(g).length)return false;board(g);g.mode='drum';g.fromDrum=false;g.length=8000+Math.floor(9001*Math.random());start(g);return true}
+function newVideo(n){return {n,pos:0,ended:false,error:'',clock:0}}
 function useStock(g){
   g.video=sources[g.id]?newVideo(sources[g.id][0]):null;
-  g.builtinSong=g.id==='love';
-  g.clip=g.mutedDemo=false;
-  g.track=g.builtinSong;
-  g.file='';g.duration=0;g.marks=[];
-  if(g.builtinSong)Object.assign(g,{cue:'爱',duration:Listen814,marks:[8.67,12.67,13.35,21.62]})
+  g.clip=g.mutedDemo=g.track=false;
+  g.file='';g.duration=0;g.marks=[]
 }
 function card(g,id=g.id,index=g.index){
-  const opts=g.config[id]||{};
-  Object.assign(g,{id,index,mode:'card',step:'ready',speed:1,zoom:false,answer:false,elapsed:0,at:0,queue:[],
-    video:null,builtinSong:false,cue:opts.cue||'爱',marks:opts.marks?.slice()||[],duration:opts.duration||0,file:opts.file||'',clip:!!opts.clip,
+  // An old custom demo must not silently replace a requested clip.
+  const opts=book[id].ticket?{}:g.config[id]||{};
+  Object.assign(g,{id,index,mode:'card',lesson:0,step:'ready',speed:1,zoom:false,answer:false,elapsed:0,at:0,queue:[],
+    video:null,cue:opts.cue||'爱',marks:opts.marks?.slice()||[],duration:opts.duration||0,file:opts.file||'',clip:!!opts.clip,
     track:!!opts.track,mutedDemo:!!opts.mutedDemo});
-  if(!g.track&&!g.clip&&(id==='love'||sources[id]))useStock(g)
+  if(sources[id])useStock(g)
 }
 function direct(g,id,extra=false){
   if(!book[id])return;
-  let n=g.cards.indexOf(id);
-  if(extra||!remaining(g).includes(n))n=-1;
+  const n=g.cards.indexOf(id);
+  if(book[id].ticket&&!remaining(g).includes(n))return;
+  if(!book[id].ticket&&!extra)return;
   g.fromDrum=false;
   card(g,id,n)
 }
 function remember(g){
   const {cue,marks,duration,file,clip,track,mutedDemo}=g;
-  if(!g.builtinSong)g.config[g.id]={cue,marks,duration,file,clip,track,mutedDemo}
+  if(!book[g.id]?.ticket)g.config[g.id]={cue,marks,duration,file,clip,track,mutedDemo}
 }
 function result(g,pass=false){
   if(g.mode!=='card')return false;
@@ -118,6 +104,12 @@ function result(g,pass=false){
   g.ledger.push({index:g.index,id:g.id,pass});g.mode=pass?'board':'win';g.at=g.elapsed=0;g.zoom=false;
   if(pass)board(g);return true
 }
+function deferBack(g,n){
+  if(!g.passed.includes(n))return false;
+  g.passed=g.passed.filter(i=>i!==n);
+  g.ledger=g.ledger.filter(e=>!e.pass||e.index!==n);
+  board(g);return true
+}
 function undo(g){
   let it=g.ledger.pop();if(!it)return;
   if(it.index!==-1){const k=it.pass?'passed':'done';g[k]=g[k].filter(n=>n!==it.index)}
@@ -125,7 +117,7 @@ function undo(g){
 }
 function phase(g,key){g.step=key;g.answer=false;g.elapsed=0;g.at=0;if(key!=='ready'&&key!=='bell')start(g)}
 function goal(g){
-  if(g.video&&(followAlong.includes(g.id)||g.id==='week'))return Reel814[g.video.n][2]*1000;
+  if(g.video)return Reel814[g.video.n][2]*1000;
   return g.track&&g.duration>0?g.duration*1000:book[g.id].seconds*1000
 }
 function unit(g){
@@ -154,7 +146,7 @@ function listen(g,ms){
 function turnAngle(n,d){return n>0?Math.PI*((n-1)%2+(n%2?1:-1)*Math.min(1,Math.max(0,d/560))):0}
 function scoreable(g){
   const t=book[g.id];
-  return t&&!g.track&&!g.clip&&!(g.video&&(['demo','ready'].includes(g.step)||followAlong.includes(g.id)))&&
+  return t&&!t.ticket&&!g.track&&!g.clip&&!g.video&&
     (t.group===0||['tractor','final','listen'].includes(t.kind))
 }
 function seekStep(g,index){
@@ -173,7 +165,7 @@ function scene(g,now=Date.now()){
   let pose=st.pose,cap=st.text,call=null;
   if((live||g.step==='demo'&&g.track)&&task.kind==='listen'){
     call=listen(g,t%goal(g));pose=call.hit?'turn':'listen';
-    cap=call.hit?(g.builtinSong&&call.count===2?'翻掌！':g.builtinSong&&call.count===3?'再翻一次！':'换向！'):(call.word||'听到「'+g.cue+'」再换向');
+    cap=call.hit?'换向！':(call.word||'听到「'+g.cue+'」再换向');
   }
   if(live&&task.kind==='opposite'){
     if(f<.58)pose='listen';else cap+='　·　'+({right:'向右',left:'向左',down:'放手',up:'举手',lookDown:'低头',lookUp:'抬头'})[pose]+'才对'
@@ -181,9 +173,9 @@ function scene(g,now=Date.now()){
   if(task.kind==='puzzle'&&g.answer){cap='答案揭晓';pose='idea'}
   return {task,pose,cap,i,f,t,live,call,one}
 }
-function redeal(g,classicFirst=false){
-  const keep={sessionMs:session(g),sessionAt:g.sessionAt?Date.now():0,phase:g.phase};
-  const fresh=init(g,classicFirst);Object.assign(g,fresh,keep)
+function redeal(g){
+  const keep={sessionMs:session(g),sessionAt:g.sessionAt?Date.now():0,quiz:g.quiz};
+  Object.assign(g,init(g),keep)
 }
-window.Director814={sources,followAlong,newVideo,useStock,scoreable,seekStep,init,valid,timeline,remaining,pad,session,enter,due,elapsed,changeRate,start,pause,shift,stop,board,draw,chase,drum,card,direct,remember,result,undo,phase,goal,scene,unit,redeal};
+window.Director814={sources,deferBack,newVideo,useStock,scoreable,seekStep,init,valid,timeline,remaining,pad,session,enter,due,elapsed,changeRate,start,pause,shift,stop,board,draw,chase,drum,card,direct,remember,result,undo,phase,goal,scene,unit,redeal};
 })();
