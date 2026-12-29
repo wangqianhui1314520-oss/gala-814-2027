@@ -89,7 +89,7 @@
     const next = p.items[i], count = p.items.length;
     const title = rest ? parts[p.part] : nameOf(item, idx);
     const actor = String(item?.actor || '').trim();
-    const nextTitle = next ? nameOf(next, i) : rest ? '跟跳热身 · 击鼓传花' : '撤台换场';
+    const nextTitle = next ? nameOf(next, i) : rest ? '跟跳热身 · 七色记忆' : '撤台换场';
     const cue = p.mode === 'cue';
     const action = empty ? '进入换场' : rest ? '舞台已清空' : cue ? '确认开演' :
       next ? '结束，报幕下一项' : '结束，进入撤台换场';

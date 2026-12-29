@@ -3,14 +3,15 @@
 'use strict';
 const {book,classic,filmIds,fixedIds,eligible}=Adventures;
 const timeline=[
-  ['动画热身',3,'先看树下跟跳，坐着模仿。最后一拍定住，再说传花规则。'],
-  ['击鼓抽盒',27,'约 9 轮，每轮 3 分钟。鼓停时拿花的人选号，金色胶片是视频题。'],
+  ['动画热身',3,'先跟树下的伙伴摆手，再看七天换装猜颜色，最后讲传花规则。'],
+  ['击鼓抽签',27,'约 9 轮，每轮 3 分钟。鼓停时拿花的人选号，金色胶片是视频题。'],
   ['骑行与听词',8,'先看宿舍摩托秀，坐着握车把。接着只听原声，听到「爱」就翻掌。'],
-  ['全班同步舞',4,'举手摇摆 → 校服节拍 → 一二三齐舞。看领舞换边，最后一拍举手定格！'],
+  ['全班同步舞',4,'举手摇摆 → 校服节拍 → 敬礼踏步 → 一二三齐舞。全班一起做，不分组。'],
   ['掌声颁奖',3,'掌声送给每位参与的同学。掌声结束，手动切到清唱与合影。']
 ];
-const sources={flash:[1],boys:[15],face:[3],filter:[5],twist:[6],dialect:[7],mood:[8],shadow:[9],boss:[10],capy:[11],final:[12],tractor:[13],girls:[14],cry:[16]};
-const followAlong=['capy','twist','girls','final'];
+const sources={flash:[1],boys:[15],face:[3],filter:[5],twist:[6],dialect:[7],mood:[8],shadow:[9],boss:[10],capy:[11],final:[12],tractor:[13],girls:[14],cry:[16],salute:[17],antlers:[18],chin:[19],week:[20]};
+const followAlong=['capy','twist','girls','salute','final','antlers','chin'];
+const regularCount=28-filmIds.length;
 const pad=n=>String(n).padStart(2,'0');
 function shuffle(a){
   const b=a.slice();
@@ -20,21 +21,21 @@ function shuffle(a){
   return b
 }
 function init(prior=null,classicFirst=true){
-  // Fresh 19-question bag without replacement, plus nine separate video slots.
+  // Keep each film once. Fill the other numbers from the rotating text challenge bag.
   const left=prior?.bag?.filter((id,i,a)=>eligible.includes(id)&&a.indexOf(id)===i)??shuffle(eligible);
   const unseen=eligible.filter(id=>!left.includes(id));
-  if(left.length<19)left.push(...shuffle(unseen.filter(id=>!prior?.cards?.includes(id))),...shuffle(unseen.filter(id=>prior?.cards?.includes(id))));
-  const cards=classicFirst?classic.slice():[...filmIds,...left.slice(0,19)];
-  return {version:4,placement:2,mode:'board',cards:shuffle(cards),bag:left.filter(id=>!cards.includes(id)),
+  if(left.length<regularCount)left.push(...shuffle(unseen.filter(id=>!prior?.cards?.includes(id))),...shuffle(unseen.filter(id=>prior?.cards?.includes(id))));
+  const cards=classicFirst?classic.slice():[...filmIds,...left.slice(0,regularCount)];
+  return {version:4,placement:3,carry:false,mode:'board',cards:shuffle(cards),bag:left.filter(id=>!cards.includes(id)),
     seen:[...new Set(prior?.seen||[])],heard:!!prior?.heard,video:null,builtinSong:false,
     done:[],passed:[],ledger:[],round:(prior?.round||0)+1,preset:classicFirst?'精选场':'新题场',
     index:-1,id:'',at:0,elapsed:0,sessionAt:0,sessionMs:0,fromDrum:false,phase:0,
     speed:1,backing:prior?.backing!==false,zoom:false,track:false,clip:false,answer:false,step:'ready',cue:'爱',marks:[],file:'',duration:0,
-    config:prior?.config||{},queue:[],vocal:true,mutedDemo:false}
+    config:prior?.config||{},queue:[],mutedDemo:false}
 }
 function valid(g){
   return g?.version===4&&Array.isArray(g.cards)&&g.cards.length===28&&new Set(g.cards).size===28&&
-    g.cards.every(i=>book[i]&&!fixedIds.includes(i))&&filmIds.every(i=>g.cards.includes(i))&&
+    g.cards.every(i=>book[i]&&!fixedIds.includes(i))&&filmIds.every(i=>g.cards.includes(i)||(g.carry===true&&['antlers','chin'].includes(i)))&&
     ['ledger','done','passed','seen'].every(k=>Array.isArray(g[k]))
 }
 const remaining=g=>g.cards.map((_,i)=>i).filter(i=>!g.done.includes(i)&&!g.passed.includes(i));
@@ -94,7 +95,7 @@ function card(g,id=g.id,index=g.index){
   const opts=g.config[id]||{};
   Object.assign(g,{id,index,mode:'card',step:'ready',speed:1,zoom:false,answer:false,elapsed:0,at:0,queue:[],
     video:null,builtinSong:false,cue:opts.cue||'爱',marks:opts.marks?.slice()||[],duration:opts.duration||0,file:opts.file||'',clip:!!opts.clip,
-    track:!!opts.track,mutedDemo:!!opts.mutedDemo,vocal:opts.vocal!==false});
+    track:!!opts.track,mutedDemo:!!opts.mutedDemo});
   if(!g.track&&!g.clip&&(id==='love'||sources[id]))useStock(g)
 }
 function direct(g,id,extra=false){
@@ -105,8 +106,8 @@ function direct(g,id,extra=false){
   card(g,id,n)
 }
 function remember(g){
-  const {cue,marks,duration,file,clip,track,mutedDemo,vocal}=g;
-  if(!g.builtinSong)g.config[g.id]={cue,marks,duration,file,clip,track,mutedDemo,vocal}
+  const {cue,marks,duration,file,clip,track,mutedDemo}=g;
+  if(!g.builtinSong)g.config[g.id]={cue,marks,duration,file,clip,track,mutedDemo}
 }
 function result(g,pass=false){
   if(g.mode!=='card')return false;
@@ -124,7 +125,7 @@ function undo(g){
 }
 function phase(g,key){g.step=key;g.answer=false;g.elapsed=0;g.at=0;if(key!=='ready'&&key!=='bell')start(g)}
 function goal(g){
-  if(g.video&&followAlong.includes(g.id))return Reel814[g.video.n][2]*1000;
+  if(g.video&&(followAlong.includes(g.id)||g.id==='week'))return Reel814[g.video.n][2]*1000;
   return g.track&&g.duration>0?g.duration*1000:book[g.id].seconds*1000
 }
 function unit(g){

@@ -41,14 +41,11 @@
 .bLead:after{transform:scaleX(-1)}
 .boxGrid{width:min(80vw,147dvh);min-height:0;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:.2dvh min(.26vw,1.15dvh);padding:.3dvh .65vw;perspective:1100px}
 .blind{position:relative;display:grid;place-items:center;border-radius:26%;min-height:0;transform-style:preserve-3d;transition:transform .19s ease-out,filter .23s}
-.blind canvas{display:block;position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .4dvh .32dvh #3f001f79);pointer-events:none}
-.blind:not(:disabled) canvas{animation:peep 4.15s var(--lag) ease-in-out infinite}
-@keyframes peep{0%,65%,85%,100%{translate:0 0}76%{translate:0 -2.8%}}
 .blind:focus-visible,.blind.chasing,#games .blind:hover:not(:disabled){z-index:2;transform:translateY(-4%) scale(1.1) rotateY(8deg) rotateZ(-3deg);filter:brightness(1.13) drop-shadow(0 0 12px #ffcd54cf)}
 .blind.chasing:before,.blind:focus-visible:before{content:"";position:absolute;inset:-13%;background:radial-gradient(ellipse,#fffcb6 15%,#ffc3468f 43%,transparent 70%);z-index:-1}
 #games .blind:active:not(:disabled){transform:scale(.93) rotateX(-9deg)}
 .blind.done,.blind.pass{filter:saturate(.67);transform:scale(.9)}
-.blind.pass{opacity:.57}.blind small{position:absolute;top:7%;right:17%;font:800 clamp(14px,1.2vw,25px)/1.38 Arial;color:#fff3c0;text-shadow:0 1px #64191d}
+.blind.pass{opacity:.6}
 .boardCommands,.bigOps{display:flex;align-items:center;justify-content:center;gap:1.28em;font-size:var(--gbtn)}
 .boardCommands{margin-top:1.1dvh;flex:none}
 .boardCommands .action{font-size:1.11em}
@@ -57,7 +54,6 @@
 :is(.watch,.clean) .boxGrid{width:min(88vw,168dvh)}
 /* 开盒、传花与颁奖 */
 .openBox{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(closest-side,#fb9124c9,transparent)}
-.openBox canvas{position:absolute;inset:13% 0 9%;width:100%;height:78%}
 .openBox strong{position:absolute;top:7%;font:900 min(4vw,8dvh)/1.1 var(--serif);color:#ffedb2;text-shadow:0 5px #941725}
 .openBox button{position:absolute;bottom:5%;right:4%;font-size:14px}
 .fullShow{position:absolute;inset:0 8%;display:grid;grid-template-columns:50% 50%;align-items:center;justify-items:center}
@@ -186,7 +182,6 @@
 .markList span{padding:2px 8px;border:1px solid #ffc26766;border-radius:6px}
 .markList button+button{border-left:1px solid #ffc26766;padding-left:8px;margin-left:8px}
 .markBtns{margin-top:12px}.mediaEdit #mediaStatus{color:#ffda89}
-body[data-view=games] #speechCue{bottom:12%}
 @media (min-aspect-ratio:2/1){
  .boardTop{width:129dvh}.boxGrid{width:149dvh}
  .prompt{gap:1.8dvh}.taskBody{width:min(100%,186dvh);margin-inline:auto}

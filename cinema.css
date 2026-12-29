@@ -100,7 +100,6 @@
 .roundHelp{padding:14px 9px 0;gap:3px 16px}
 .roundHelp b{width:100%}
 .openBox:before{content:"";position:absolute;inset:-24% -3%;background:conic-gradient(from 145deg at 50% 0%,transparent 0deg,#ffbd3d12 9deg,#ffedac52 36deg,#ffcd4c19 65deg,transparent 70deg);filter:blur(12px);mix-blend-mode:screen;pointer-events:none;animation:boxBeam 1s ease-out both}
-.openBox canvas{isolation:isolate}
 @keyframes boxBeam{from{opacity:0;transform:scaleX(.25)}to{opacity:1;transform:scaleX(1)}}
 @media(max-width:1000px){
  #games .boardCommands{gap:1.6vw}

@@ -2,10 +2,10 @@
 (() => {
 'use strict';
 const D=Director814,V='814.showcase.local.v1',cache=new Map();
-let dbp,active,request=0,preview,spoken,wordIndex=-1,audioLevel=1,markSession;
+let dbp,active,request=0,preview,audioLevel=1,markSession;
 // Site static responses may deliver the complete movie with a zero-length seekable range.
 // Keep at most four recent same-site media Blobs. Local files still use native file: playback.
-const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-6])\.mp4|films\/listen\.m4a|序曲\.m4a|跳跳节拍\.mp3)$/;
+const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-9]|20)\.mp4|films\/listen\.m4a|序曲\.m4a|跳跳节拍\.mp3)$/;
 const publicURL=path=>path==='films/10.mp4'&&/^https?:$/.test(window.location?.protocol)?path+'?rev=814d1':path;
 function buffer(path){
   if(!allow.test(path)||!/^https?:$/.test(window.location?.protocol)||!window.fetch||!window.URL?.createObjectURL)return null;
@@ -94,7 +94,6 @@ async function get(id,fresh=false){
     return await new Promise(ok=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})
   }catch{return null}
 }
-function cancelVoice(){if(spoken){window.speechSynthesis?.cancel();spoken=null}}
 function stopPreview(){
   if(!preview)return;
   preview.pause();if(preview.src)URL.revokeObjectURL(preview.src);preview.removeAttribute('src');preview=null
@@ -102,7 +101,7 @@ function stopPreview(){
 function hidePanel(){stopPreview();markSession=null}
 function stop(leave=true){
   if(leave){scoreOwner=false;backing?.pause()}
-  request++;wordIndex=-1;cancelVoice();
+  request++;
   if(active){
     active.node.pause();active.node.removeAttribute('src');active.node.load();active.node.remove();
     if(active.clean)active.clean();
@@ -110,12 +109,12 @@ function stop(leave=true){
   }
 }
 function setVolume(v){
-  audioLevel=v;if(!v){cancelVoice();backing?.pause()}
+  audioLevel=v;if(!v)backing?.pause()
   if(backing)backing.volume=v*(scoreSoft?.34:.8);
   if(preview){preview.volume=v;preview.muted=!v}
   if(active){active.node.volume=v;active.node.muted=!v||active.silent}
 }
-function hold(){backing?.pause();active?.node.pause();preview?.pause();cancelVoice()}
+function hold(){backing?.pause();active?.node.pause();preview?.pause()}
 function mediaTime(g,t=Date.now()){
   if(['ready','count'].includes(g.step)||!g.duration)return 0;
   const pos=D.elapsed(g,t)/1000;
@@ -191,7 +190,7 @@ function attach(root,g,api){
       if(api.remote){failed('本机未找到视频，显示动作示范');return}
       const music=g.track;
       g.clip=g.track=false;D.phase(g,'ready');api.commit();
-      api.toast(music?'本机音频不可用，已切换自动口令':'本机视频不可用，已切换动作示范');return
+      api.toast(music?'本机音频不可用，已切换屏幕口令':'本机视频不可用，已切换动作示范');return
     }
     const a=document.createElement(g.track?'audio':'video'),url=g.builtinSong?file:URL.createObjectURL(file);
     a.playsInline=true;a.preload='auto';a.disablePictureInPicture=true;a.setAttribute('aria-label',g.builtinSong?'听词原声':'本地示范');
@@ -213,18 +212,6 @@ function attach(root,g,api){
     }else a.src=url;
     mount()
   })
-}
-function word(g,call,api){
-  if(!call||g.track||api.remote||g.mode!=='card'||g.step!=='live'||!g.at||!g.vocal||api.mute||!audioLevel){wordIndex=-1;cancelVoice();return}
-  if(wordIndex===call.index)return;
-  wordIndex=call.index;
-  const syn=window.speechSynthesis;
-  const voice=syn?.getVoices?.().find(x=>x.localService&&/^zh[-_](cn|hans)/i.test(x.lang));
-  if(!voice)return;
-  cancelVoice();
-  const says=spoken=new SpeechSynthesisUtterance(call.word);
-  says.lang='zh-CN';says.rate=Math.max(.84,g.speed);says.volume=audioLevel;says.voice=voice;
-  says.onend=says.onerror=()=>{if(spoken===says)spoken=null};syn.speak(says)
 }
 function uniqueMarks(marks,duration){
   const times=marks.map(n=>Number(Number(n).toFixed(2))).filter(n=>Number.isFinite(n)&&n>=0&&n<duration).sort((a,b)=>a-b);
@@ -256,9 +243,8 @@ function configure(g,api){
     <div id="demoPlayer"></div>
     <div id="marksPanel" hidden>${isMusic?`<div class="markBtns"><button id="markHit" class="action">记一个换向</button><button id="rewindMark" class="alt">撤销</button><label class="alt">导入 LRC<input type="file" id="readLRC" accept=".lrc,.txt"></label><button class="alt" id="resetMark">清空</button></div><div class="markList"></div><p>点秒数跳到标记前一秒试听，点 × 删除。LRC 按整句起点定位，不是自动识词。</p>`:
     `<label><input id="clipMute" type="checkbox" ${g.mutedDemo?'checked':''}> 只放画面，关闭视频声音</label>`}</div>
-    ${isMusic?`<label><input id="talkWord" type="checkbox" ${g.vocal?'checked':''}> 口令模式使用本机中文语音（若有）</label>`:''}
     <p id="mediaStatus" aria-live="polite">${isMusic?'不选音乐时可用自动词卡练习。':'推荐 MP4（H.264），单个文件不超过 200 MB。'}</p>
-    <div class="dialogActions"><button id="dropAsset" class="alt" ${g.file?'':'hidden'}>移除文件</button><button id="useBuiltin" class="alt">${isMusic?'用自动口令':'小羊示范'}</button><button id="bindAsset" class="action" disabled>${isMusic?'使用音乐':'使用视频'}</button></div></div>`,'assetEditor');
+    <div class="dialogActions"><button id="dropAsset" class="alt" ${g.file?'':'hidden'}>移除文件</button><button id="useBuiltin" class="alt">${isMusic?'用屏幕口令':'小羊示范'}</button><button id="bindAsset" class="action" disabled>${isMusic?'使用音乐':'使用视频'}</button></div></div>`,'assetEditor');
   const $=q=>document.querySelector('#panel '+q);
   const msg=s=>{if(good())$('#mediaStatus').textContent=s};
   if($('#useReel'))$('#useReel').onclick=()=>{
@@ -315,7 +301,7 @@ function configure(g,api){
     let file=chosen?.name||g.file,duration=preview?.duration||g.duration,stored=true;
     if(remove){file='';duration=0;marks=[]}
     if(isMusic){
-      g.cue=$('#keyword').value.trim()||'爱';g.vocal=$('#talkWord').checked
+      g.cue=$('#keyword').value.trim()||'爱'
     }else g.mutedDemo=$('#clipMute').checked;
     if(remove||use&&changed){stop();stored=await store(id,remove?null:chosen)}
     if(!good())return;
@@ -327,5 +313,5 @@ function configure(g,api){
   $('#bindAsset').onclick=()=>apply(true);$('#useBuiltin').onclick=()=>apply(false);
   $('#dropAsset').onclick=e=>{if(e.target.dataset.confirm)apply(false,true);else{e.target.dataset.confirm='1';e.target.textContent='确认移除'}}
 }
-window.Media814={buffer,seekable,loadPackaged,stop,word,hold,attach,pump,configure,hidePanel,addMark,setVolume,fromLRC,uniqueMarks,esc};
+window.Media814={buffer,seekable,loadPackaged,stop,hold,attach,pump,configure,hidePanel,addMark,setVolume,fromLRC,uniqueMarks,esc};
 })();

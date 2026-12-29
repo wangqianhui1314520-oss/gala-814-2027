@@ -17,9 +17,12 @@ add('finger','魔性手势舞',0,2,32,'按顺序完成四个手势。第二遍�
 add('catwalk','搞笑猫步走秀',1,3,42,'原地走出高冷、困倦、惊喜三种猫步。最后一拍面向观众，定格拍照。','cat 迈出小猫步|cool 眼神要高冷|sleep 打一个哈欠|wow 惊喜看镜头');
 add('girls','校服节拍舞',0,3,48,'先跟着画面摆臂、抬肘，再由全班接拍。最后双手收回胸前。','sway 手臂左右摆|shoulder 弯臂抬起手肘|point 换边再来|cross 双手收回');
 add('flash','左右闪身步',1,1,26,'看清老师左右闪身和回正的动作。听主持人喊方向，原地侧移，再回到中间。坐着也能用肩膀闪。','listen 听方向|lean 向左闪|step 回到中间|twist 向右闪|step 回到中间');
+add('antlers','鹿角手势舞',1,2,18,'先向两侧展开手臂，双手放到头顶比小鹿角。合掌左右摆，最后比个大大的圆。可以只做上半身动作。','wing 双臂展开|up 头顶小鹿角|clap 左右合掌|arc 头顶画圆');
+add('chin','托腮转身舞',1,3,21,'单手托腮起拍，跟着画面斜指上方。双手收回，原地转身亮相。坐着可以转肩代替转身。','think 单手托腮|point 斜指上方|cross 双手收回|turn 转肩亮相');
+add('salute','敬礼踏步舞',0,2,15,'看前排的动作，手向前点、向额角敬礼，再展开双臂左右踏步。全班在原位跟上节拍。','point 一起向前点|cool 额角敬礼|wing 双臂展开|step 左右踏步');
 add('boys','功夫节拍舞',1,3,36,'跟黑衣舞者一起抱拳、侧身、收臂，最后摆一个功夫造型。动作收在自己身前。','cross 双手抱拳|lean 侧身接拍|shoulder 屈肘收臂|cool 亮出招式');
 add('seven','收放同步舞',0,4,56,'原地踏步，收臂再展开。跟着示范做两遍，最后一遍凭记忆完成。','step 一起踏步|cross 收拢双臂|wing 同时展开|turn 转身回来|freeze 全员定格');
-add('capy','大树下的跟跳',0,1,32,'坐稳，跟树下的两位小伙伴动动上半身。最后一拍一起定住，把花交给第一位同学。','wave 跟着摆手|lean 轻轻侧身|point 换边比动作|freeze 全班定住');
+add('capy','大树下的跟跳',0,1,32,'坐稳，跟树下的两位小伙伴动动上半身。最后一拍一起定住，接着比比谁记得住七天的颜色。','wave 跟着摆手|lean 轻轻侧身|point 换边比动作|freeze 全班定住');
 add('fan','无扇也能舞',1,3,36,'想象手中有一把大折扇，从脸前展开，再从肩头绕到身后。','hide 用扇子遮脸|arc 右手画大圆|lotus 手腕翻花|bow 收扇谢幕');
 add('robot','机械羊上发条',1,2,36,'想象自己是台发条机器人，四拍一停顿。电量归零时立刻关机。','robot 分段抬手|freeze 卡住一拍|robot 两臂交替|sleep 电量耗尽');
 add('umbrella','雨伞摇摆舞',1,2,40,'撑起想象中的伞，左右躲雨。雨停后，抬头找彩虹。','umbrella 单手撑伞|sway 往右避雨|twist 往左避雨|arc 看天上彩虹');
@@ -104,6 +107,7 @@ add('flower','花开一瞬间',0,3,40,'双手从胸前向外展开，再一层�
 group=5;
 add('tractor','宿舍摩托秀',0,2,48,'坐稳，假装握着车把。跟着镜头向左、向右倾，停下后单手挥一挥。最后听口令一起刹车。','wheel 双手握车把|drive 左右压弯|wave 单手挥一挥|freeze 刹车定格','tractor');
 add('love','听到爱就换向',0,3,60,'这一次只听声音。每次听到目标字，轻转肩膀或翻掌一次。连着听到两次，就快速翻掌两下。','listen 听清目标字|turn 听到就换向|stare 其他字不动|turn 再听到就换回来','listen');
+add('week','一周七色记忆',0,2,40,'一起看七天的穿搭。记住每一天的颜色，短片结束后抢答。','lookUp 看颜色|think 用心记|up 举手抢答|clap 揭晓答案','memory');
 add('inverse','反方向指令',0,3,40,'看到口令要做相反动作：左变右、举手变放手、抬头变低头。看看谁能坚持到最后。','right 向左|left 向右|down 举手|up 放手|lookDown 抬头|lookUp 低头','opposite');
 add('final','数到三，齐舞定格！',0,3,60,'听到片头数完一二三，全班同时侧倾、挥手，最后举起双手定住，一起喊「八一四」！','listen 听口令数到三|lean 同时侧倾|wave 挥手接拍|up 举起双手|freeze 定格喊八一四','final');
 add('statue','全场木头人',0,2,40,'跟着画面动起来，看到“停”就保持原样。每次恢复时换一个动作。','step 原地踏步|freeze 停|twist 转动肩膀|freeze 停|wave 双手挥动|freeze 停','quiz');
@@ -127,11 +131,11 @@ puzzle('seat','三代同堂','两位爸爸和两位儿子一起看晚会，为�
 puzzle('light','不用力的本领','什么东西能把整个教室装满，却几乎不占地方，还能被开关请走？','光。灯一亮，整个教室就亮了。');
 add('lucky','幸运免挑战',1,1,12,'这次不用表演！向观众挥挥手，收下掌声，再邀请下一位来选号码。','spark 抽中幸运星|wave 向大家挥手|clap 掌声送给你','lucky');
 add('gift','神秘颁奖嘉宾',1,1,20,'请把“最有感染力的笑容”送给现场一位朋友。邀请大家为获奖者鼓掌。','peek 找到一张笑脸|point 宣布获奖者|clap 一起鼓掌','lucky');
-const filmIds='flash face filter dialect mood shadow boss boys cry'.split(' ');
-const fixedIds='capy tractor love twist girls final'.split(' ');
+const filmIds='flash face filter dialect mood shadow boss boys cry antlers chin'.split(' ');
+const fixedIds='capy week tractor love twist girls salute final'.split(' ');
 const eligible=tasks.filter(t=>t.n<=1&&![...filmIds,...fixedIds].includes(t.id)).map(t=>t.id);
-const classic=filmIds.concat('folk finger emoji goat anime buffer animal noodle poker ad laugh band number weatherall inverse pulse814 snack race lucky'.split(' '));
+const classic=filmIds.concat('finger emoji goat buffer animal noodle poker ad laugh band number weatherall inverse pulse814 snack race lucky'.split(' '));
 const byGroup=groups.map((_,i)=>tasks.filter(t=>t.group===i).map(t=>t.id));
-if(tasks.length!==101||new Set(classic).size!==28||classic.some(id=>!book[id]))throw Error('编导本不完整');
+if(tasks.length!==105||new Set(classic).size!==28||classic.some(id=>!book[id]))throw Error('编导本不完整');
 window.Adventures=Object.freeze({groups,tasks,book,classic,byGroup,filmIds,fixedIds,eligible});
 })();

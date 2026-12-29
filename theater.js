@@ -113,78 +113,6 @@ function ctx(canvas,w,h){
   if(canvas.width!==a||canvas.height!==b){canvas.width=a;canvas.height=b}
   c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.lineJoin=c.lineCap='round'
 }
-function block(y,h,w,d,yaw,top,face,side){
-  const P=(x,v,z)=>[x*cos(yaw)+z*sin(yaw),v+(z*cos(yaw)-x*sin(yaw))*.21];
-  let a=P(-w,y,-d),b=P(w,y,-d),u=P(w,y,d),v=P(-w,y,d);
-  if(top)poly(top,a,b,u,v);
-  let a2=P(-w,y+h,-d),b2=P(w,y+h,-d),u2=P(w,y+h,d),v2=P(-w,y+h,d);
-  if(yaw<0)poly(side,b,u,u2,b2);else poly(side,v,a,a2,v2);
-  poly(face,v,u,u2,v2);
-  line('#fff6a58c',.85,...v,...u)
-}
-const gold=['#ffea9e','#ffaf25','#c9530c'];
-function gift(n,theme,yaw,open=0,t=1,marked=''){
-  const dark='#841029',wine='#670a20';
-  const lift=min(1,open*3),bounce=lift+sin(lift*PI)*.28;
-  const front=lin(0,-53,0,13,'#fa493b','#d8262b','#b60e25','#760e22');
-  oval(0,15,67,7,'#26041861');
-  block(-43,52,58,26,yaw,'#4b0c1a',front,lin(0,-31,0,18,dark,wine));
-  at(sin(yaw)*26,5,1,-sin(yaw)*.21);c.scale(cos(yaw),1);
-  line('#fc913d',1.15,-54,-40,-54,5,54,5,54,-40);
-  for(let s of [-1,1]){
-    line('#ffcb67',1.4,s*53,-4,s*46,-4,s*46,2,s*52,2);
-    star(s*41,-15,4.4,'#ffa944');star(s*34,-5,2.1,'#ffbf46')
-  }
-  out();
-  block(6.7,4,58.5,26,yaw,null,lin(0,9,0,17,'#ffe792','#f3ae32','#a23612'),'#ab4513');
-  const popped=bounce*53;
-  at(0,0);
-  if(!marked){
-    if(open>0){c.globalAlpha=lift;oval(0,-43,94,76,rad(0,-39,89,'#fffbd1','#ffd757aa','#ffdf5e00'));c.globalAlpha=1}
-    const mood=lift>.1?'laugh':['wink','happy','open','laugh','open','wink','happy'][theme%7];
-    head(0,-70-popped,1.12+.48*bounce,yaw*.9,mood,theme,t,(theme%3-1)*.09+.15*sin(open*7));
-  }else{
-    at(0,-74,1.07,-.13);orb(0,0,28,'#ffeda2','#ffc63e','#af5a0a');orb(0,0,24,'#ffe89d','#ffb233','#f38c20');star(0,-2,19,'#a84c13');if(marked==='done')line('#fffdd1',4,-9,-2,-2,5,11,-10);out()
-  }
-  out();
-  at(bounce*54,-bounce*60+.7,.99,-.45*bounce);
-  if(lift>.5)c.globalAlpha=max(0,2.0-2*lift);
-  block(-53,14,63,29,yaw,'#ffc259',lin(0,-51,0,-31,'#fff0a4','#fca334','#ffbd4c','#ffcd60','#b64110'),'#c55016');
-  block(-51,8,63.1,29.4,yaw,'#ffb425',lin(0,-45,0,-35,'#ff7450','#ea2e26','#c51622'),'#93232c');
-  for(const s of [-1,1]){at(s*46*cos(yaw)+29*sin(yaw),-43-.21*s*46*sin(yaw),1,-.2*sin(yaw));roundBox(-5,-4,10,15,1,lin(-5,0,5,0,...gold));out()}
-  out();
-  at(26*sin(yaw),-12,1,-sin(yaw)*.21);c.scale(cos(yaw),1);
-  if(marked)text(marked==='done'?'完成':'已过',0,3,'900 23px "Microsoft YaHei",sans-serif','#ffdd85');
-  else{
-    text(n,0,1.2,'1000 41px "Arial Black",Arial,sans-serif','#a44810','#902013',2.4);
-    text(n,0,-1,'1000 41px "Arial Black",Arial,sans-serif',lin(0,-18,0,12,'#ffffea','#fff7c4','#ffce6a'))
-  }
-  out();
-  bell(-42+25*sin(yaw),-29+8*sin(yaw),4.8)
-}
-const boxCache=new Map();
-function tile(canvas,n,theme,mark){
-  const key=[n,theme,mark].join(':');
-  if(!boxCache.has(key)){
-    const sprite=document.createElement('canvas');sprite.width=500;sprite.height=396;
-    c=sprite.getContext('2d');c.setTransform(3.1,0,0,3.1,250,326);c.lineJoin=c.lineCap='round';
-    gift(n,theme,(theme%2?-.14:.14),0,1,mark);boxCache.set(key,sprite);
-    if(boxCache.size>60)boxCache.delete(boxCache.keys().next().value)
-  }
-  canvas.width=500;canvas.height=396;canvas.getContext('2d').drawImage(boxCache.get(key),0,0)
-}
-function openBox(el,n,i,f){
-  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;ctx(el,w,h);
-  const q=min(1,f*3),k=min(w/225,h/243)*(.42+.58*q+.14*sin(q*PI));
-  at(w*.5,h*.82,k,.10*sin(7*PI*q)*(1-q));
-  const pop=max(0,f-.32);
-  for(let j=0;j<18&&pop>0;j++){
-    let a=j*TAU/18,r=(64+(j%4)*19)*min(1,pop*3);
-    star(sin(a)*r,-86+cos(a)*r,3+j%4,'#ffdd73',a+pop*8)
-  }
-  gift(n,i,.58*sin(2*PI*f)*(1-f),pop,f);out()
-}
-
 // 姿态库：x 左负右正，y 脚下为 0，z 向观众。统一通过四拍相位求双腕、重心、脚和表情。
 function act(o,j,count,clock){
   const {task,i,t,f,call}=o,T=t*.001,u=f*4,r=u*PI,B=sin(2*r),A=sin(r),C=cos(r),tap=(1-cos(2*r))*.5;
@@ -474,5 +402,5 @@ function stage(el,o){
     }
   }
 }
-window.Puppet814={tile,openBox,stage,act};
+window.Puppet814={stage,act};
 })();

@@ -15,7 +15,7 @@ function channelKey(){
 const key=channelKey();
 const pad=n=>String(n).padStart(2,'0');
 const label={bridge:'转场短片',home:'主舞台',intro:'音乐开场',origin:'元旦溯源',shows:'节目表演',games:'互动游戏',finale:'全员谢幕',album:'全员画卷'};
-const make=()=>({v:'home',p:Shows.init(),g:Games.init(),story:0,pic:0,flip:false,photo:false,pose:false,mute:false,vol:75,drum:135,readLines:true,captions:true,returnV:'home',low:matchMedia('(prefers-reduced-motion:reduce)').matches,start:'19:00',startAt:0,introPlay:false,pos:0,since:0,frozen:0,black:false});
+const make=()=>({v:'home',p:Shows.init(),g:Games.init(),story:0,pic:0,flip:false,photo:false,pose:false,mute:false,vol:75,drum:135,returnV:'home',low:matchMedia('(prefers-reduced-motion:reduce)').matches,start:'19:00',startAt:0,introPlay:false,pos:0,since:0,frozen:0,black:false});
 let s=make(),saved,screenWin=null,friend=false,notifyT,ctx,master,last='',clean=false,drawRoot,sessionReady=false,savedOK=true,iframeKey='',lastScroll=0;
 const old=()=>{try{return JSON.parse(localStorage.getItem(store))}catch{return null}};
 if(!audience){
@@ -32,9 +32,11 @@ if(!audience){
    const previous=JSON.parse(localStorage.getItem('gala.fireflies.2027.v1'));
     if(previous?.p?.items?.length)s.p=Shows.migrate(previous.p)
  }catch{}
- Cues814.start((key,value)=>{s[key]=value;persist()});
  if(saved?.p?.items?.length&&saved.g&&Object.hasOwn(label,saved.v)){
    if(saved.introPlay)saved.introPlay=false;
+   // Only restore fields supported by the current host. Preserve the saved show, timer and media.
+   const fields=new Set([...Object.keys(s),'bridge','stamp']);
+   saved=Object.fromEntries(Object.entries(saved).filter(([key])=>fields.has(key)));
    saved.p=Shows.migrate(saved.p);
    if(saved.v==='bridge'){
      if(![2,4].includes(saved.bridge?.video?.n))saved.v='home';
@@ -54,40 +56,30 @@ if(!audience){
    if(waitingOpening&&s.v==='intro'&&!s.frozen){waitingOpening=false;play()}
  })
 }
-const sounds={bell:new Audio('羊铃.wav'),baa:new Audio('羊叫.wav'),applause:new Audio('掌声.mp3'),pop:new Audio('开盒.mp3')};
+const sounds={bell:new Audio('羊铃.wav'),applause:new Audio('掌声.mp3'),pop:new Audio('开盒.mp3')};
 function unlock(){
  if(audience)return;
  try{if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch{}
 }
-function quiet(keepText=false){Media814.hold();Drum814.stop();Cues814.stop(keepText);for(const a of Object.values(sounds))a.pause();if(master)master.gain.value=0}
+function quiet(){Media814.hold();Drum814.stop();for(const a of Object.values(sounds))a.pause();if(master)master.gain.value=0}
 function volume(){
   Films.volume(audience||s.frozen||s.black||s.mute||!['bridge','games'].includes(s.v)?0:s.vol/100);
   Media814.setVolume(audience||s.frozen||s.black||s.mute||s.v!=='games'?0:s.vol/100);
- Cues814.volume(s.vol/100);music.muted=s.mute||audience||s.black;music.volume=s.vol/100;
+ music.muted=s.mute||audience||s.black;music.volume=s.vol/100;
  if(master)master.gain.value=(s.mute||s.frozen||s.black||s.v==='shows'||s.v==='finale')?0:s.vol/100;
  for(const a of Object.values(sounds))a.volume=s.vol/100;
- if(s.mute||s.frozen||s.black||s.v==='shows'||s.v==='finale')quiet(s.mute&&!s.frozen&&s.captions)
+ if(s.mute||s.frozen||s.black||s.v==='shows'||s.v==='finale')quiet()
 }
 function foley(name){
  const a=sounds[name];if(a){a.currentTime=0;a.play().catch(()=>{})}
 }
 function locked(){return ['intro','shows','bridge','finale'].includes(s.v)||s.v==='games'&&!!s.g.at&&(s.g.mode==='drum'||s.g.mode==='card')}
-function line(i,preview=false){
- if(audience||s.frozen||s.black)return;
-  if(locked()){
-   if(preview)Cues814.status('正在演出或播放，请先回到首页再试听。');
-  return
- }
- if(preview&&(s.mute||!s.vol)){Cues814.status('全场已静音，请先恢复声音。');return}
- if(!preview&&s.captions)send('line',i);
- Cues814.fire(i,s,()=>foley(i===2?'bell':'baa'),preview)
-}
 function sound(name){
   if(audience||['shows','finale','intro','bridge'].includes(s.v)||s.frozen||s.black)return;
  if(name==='drum'||name==='bell'){Stage3D.pulse();send('pulse')}
  if(name==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38);send('glitter');return}
- if(name==='win'){burst(.4,.32);burst(.67,.25);send('win');if(!s.mute)foley('applause');return line(2)}
- if(name==='baa'){Drum814.stop();return line(1)}
+ if(name==='win'){burst(.4,.32);burst(.67,.25);send('win');if(!s.mute)foley('applause');return}
+ if(name==='stopDrum'){Drum814.stop();if(!s.mute)foley('bell');return}
  if(s.mute)return;
  if(name==='tick'){
   unlock();if(!ctx)return;master.gain.value=s.vol/100;
@@ -98,7 +90,6 @@ function sound(name){
  }
  if(name==='drum'){
   unlock();if(!ctx)return;master.gain.value=s.vol/100;
-  Cues814.stop();
   Drum814.play(ctx,master,s.drum);return
  }
  foley(name)
@@ -110,7 +101,7 @@ function toast(t){
 function persist(){
  if(audience)return;
  if(saved&&s.v==='home'&&saved.v!=='home'){
-   for(const k of ['captions','readLines','vol','mute','low','drum','start'])saved[k]=s[k];
+   for(const k of ['vol','mute','low','drum','start'])saved[k]=s[k];
     saved.p=structuredClone(s.p);
    try{localStorage.setItem(store,JSON.stringify(saved))}catch{}
    return
@@ -137,14 +128,13 @@ window.addEventListener('message',e=>{
   if(type==='sync'){
    let stay=sessionReady&&s.v===data.v&&data.frozen;
    sessionReady=true;s=data;
-    if(stay){Films.hold();Media814.hold();Cues814.stop();document.body.classList.add('frozen');document.body.classList.toggle('black',s.black);$('#veil').hidden=false}
+    if(stay){Films.hold();Media814.hold();document.body.classList.add('frozen');document.body.classList.toggle('black',s.black);$('#veil').hidden=false}
    else render()
   }
   if(type==='disconnected')sessionReady=false;
    if(type==='clock'&&s.v==='intro'&&!s.frozen){s.pos=data.pos;s.since=data.t;s.followAudio=data.run;Paint.chase(drawRoot,playhead())}
    if(type==='reelClock'&&!s.frozen&&['bridge','games'].includes(s.v))Films.received(data);
    if(type==='cueClock'&&!s.frozen&&s.v==='games'&&s.g.builtinSong&&s.g.at&&data.step===s.g.step){s.g.at=data.stamp;s.g.elapsed=data.ms}
-  if(type==='line'&&!s.frozen)Cues814.show(data);
   if(type==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38)}
   if(type==='ignite')burst(.84,.24);
   if(type==='pulse')Stage3D.pulse();
@@ -179,8 +169,8 @@ if(audience){
  window.addEventListener('pagehide',()=>ping('bye'));
  setInterval(()=>ping(sessionReady?'heartbeat':'ready'),1100)
 }
-function close(){if(modal.open){Media814.hidePanel();if(modal.classList.contains('speechBoard'))Cues814.stop();modal.close()}}
-modal.addEventListener('cancel',()=>{Media814.hidePanel();if(modal.classList.contains('speechBoard'))Cues814.stop()});
+function close(){if(modal.open){Media814.hidePanel();modal.close()}}
+modal.addEventListener('cancel',()=>{Media814.hidePanel();});
 function open(title,html,size=''){
  $('#panelTitle').textContent=title;deck.innerHTML=html;modal.className=size;deck.scrollTop=0;
  if(!modal.open)modal.showModal()
@@ -206,7 +196,7 @@ function seekStep(index){
  doIt(part[2])
 }
 function desk(){
- if(modal.classList.contains('speechBoard'))Cues814.stop();
+
  const mins=s.p.items.reduce((x,y)=>x+Number(y.mins),0);
   const over=mins>130?'超出计划 '+(mins-130)+' 分钟':'';
  open('主持台',`<div class="controlLine">
@@ -215,7 +205,7 @@ function desk(){
  <div class="barBtns">${btn('schedule',icon('clock')+'晚会流程')}${btn('edit',icon('list')+'节目编排')}${btn('swapQuality',s.low?'切到立体模式':'切到轻量模式')}${btn('clean',icon('full')+'隐藏操作栏')}</div>
  <div class="controlLine"><div><label>${s.p.items.length} 个节目 · 表演 ${mins} 分钟</label><p>${over||('预计另留 '+(130-mins)+' 分钟串场')}。当前进度自动保存在此浏览器。</p></div>${btn('resumeShow','回到表演')}</div>
  <div class="meter">${btn('toggleSound',icon(s.mute?'mute':'sound')+(s.mute?'恢复声音':'静音'))}<label>音量 <input type="range" id="loud" min="0" max="100" value="${s.vol}"> <output id="level">${s.vol}%</output></label></div>
- <div class="drumControl"><label>鼓声 <input type="range" id="drumGain" min="0" max="155" step="5" value="${s.drum}"> <output id="drumLevel">${s.drum}%</output></label>${btn('tapDrum','试鼓')}${btn('cues','台词与音效')}</div>
+ <div class="drumControl"><label>鼓声 <input type="range" id="drumGain" min="0" max="155" step="5" value="${s.drum}"> <output id="drumLevel">${s.drum}%</output></label>${btn('tapDrum','试鼓')}</div>
  <p id="deskMsg" aria-live="polite">${locked()?'本环节锁定音效，回到首页可试鼓。':'默认加强鼓声，扬声器音量仍由总音量控制。'}</p>
  <div class="barBtns">${btn('hold',icon('pause')+'冻结画面')}${btn('black','临时黑屏')}${btn('resetAll','重新开场')}${btn('guide','操作说明')}</div><p class="subtle">空格 推进　·　M 静音　·　F 全屏　·　H 隐藏操作　·　Esc 恢复</p>`,'desk');
  $('#loud').oninput=e=>{s.vol=+e.target.value;s.mute=!s.vol;volume();top();$('#level').textContent=s.vol+'%';persist()};
@@ -223,7 +213,7 @@ function desk(){
  $('#drumGain').oninput=e=>{s.drum=+e.target.value;Drum814.set(s.drum);$('#drumLevel').textContent=s.drum+'%';persist()}
 }
 function guide(){
- open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先编辑连续节目单，再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>表演与游戏</h3><p>T 打开晚会流程。空格键推进当前环节。游戏中 N 优先抽取金色胶片题，也可直接输入两位数 01–28。D 击鼓，L 回号码盘，G 主持控制。K 播放或暂停，R 重播，Z 放大示范，S 跳过，J 为本机音乐标记转身。影片 03 和 05 自动暂停，按 K 揭晓。G 打开「16 段视频」可补播。01 闪身步和 15 功夫舞分开抽取，06 在全班同步舞。02 与 04 是撤台换场的点播短片。本场 130 分钟连续演出，时间到只提醒，不自动切走节目。节目音视频由现场独立播放。表演结束后手动进入游戏。先准备一朵软花，停鼓后让接花的同学报号，先看示范，再就地模仿。谢幕不播放歌曲。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
+ open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先编辑连续节目单，再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>表演与游戏</h3><p>T 打开晚会流程。空格键推进当前环节。游戏中 N 优先抽取金色胶片题，也可直接输入两位数 01–28。D 击鼓，L 回号码盘，G 主持控制。K 播放或暂停，R 重播，Z 放大示范，S 跳过，J 为本机音乐标记转身。影片 03 和 05 自动暂停，按 K 揭晓。G 打开「20 段视频」可补播，不占号码。先看 11 树下热身和 20 七色记忆，空格揭晓颜色。抽惩罚时有 11 道视频题，包括 18 和 19 两支单人舞。全班齐舞依次为 06、14、17、12。02 与 04 是撤台换场的点播短片。本场 130 分钟连续演出，时间到只提醒，不自动切走节目。节目音视频由现场独立播放。表演结束后手动进入游戏。先准备一朵软花，停鼓后让接花的同学报号，先看示范，再就地模仿。谢幕不播放歌曲。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
 }
 function edit(){
  open('编排节目','', 'editing');ProgramEditor.open(deck,s.p,p=>{s.p=p;close();commit();toast('节目单已保存')})
@@ -242,7 +232,7 @@ function render(){
  iframeKey=s.g.mode+':'+s.p.part;
  drawRoot=$('#'+v);lastScroll=sameMode?drawRoot.scrollTop:0;
   Shows.stop();Stage3D.clear();if(v!=='games')Games.release();if(!['games','bridge'].includes(v))Films.stop();if(s.low)cc.clearRect(0,0,width,height);
- if(changed){Cues814.stop();cc.clearRect(0,0,width,height);clean=false;document.body.classList.remove('clean');if(prior)$('#'+prior).replaceChildren();particles.length=0}
+ if(changed){cc.clearRect(0,0,width,height);clean=false;document.body.classList.remove('clean');if(prior)$('#'+prior).replaceChildren();particles.length=0}
  document.body.dataset.view=v;document.body.classList.toggle('lite',s.low);
  document.body.classList.toggle('frozen',!!s.frozen);document.body.classList.toggle('black',s.black);
  $('#veil').hidden=!s.frozen;$('#veilNote').innerHTML=s.frozen?btn('thaw',s.black?'退出黑屏 · Esc':'继续晚会 · Esc','action'):'';
@@ -264,7 +254,13 @@ function render(){
  }
  if(v==='shows'&&s.p.part===3){Films.prime(4);Films.prime(2)}
  if(v==='bridge'&&s.bridge.video.n===2&&!s.bridge.preview)Films.prime(11);
- if(v==='games'&&s.g.mode==='card'&&s.g.id==='tractor'&&!audience)Media814.buffer('films/listen.m4a');
+ if(v==='games'&&s.g.mode==='card'){
+   const id=s.g.id;
+   if(id==='tractor'&&!audience)Media814.buffer('films/listen.m4a');
+   // Warm just the immediate successor during playback, never a whole library of MP4s.
+   const next={capy:20,twist:14,girls:17,salute:12}[id];
+   if(next&&s.g.video&&(s.g.at||s.g.video.ended)&&!navigator.connection?.saveData)Films.prime(next)
+ }
  if(changed)drawRoot.classList.remove('rise');
  if(changed&&!s.low&&!s.frozen&&v!=='intro'){void drawRoot.offsetWidth;drawRoot.classList.add('rise')}
  drawRoot.scrollTop=lastScroll;
@@ -334,7 +330,7 @@ function startBridge(n,preview=false){
 }
 function askGame(){
  const rest=s.v==='shows'&&s.p.part===3;
- const desc=rest?'确认舞台清空、软花就位。先跟着树下的小伙伴热身，再开始击鼓传花。':'表演结束、舞台清空后再开始。准备一朵软花，先坐着跟跳，再击鼓选号。全班一起玩，约 45 分钟。';
+ const desc=rest?'确认舞台清空、软花就位。先跟跳热身，再看七色换装猜颜色，最后击鼓传花。':'表演结束、舞台清空后再开始。准备一朵软花，先坐着跟跳，猜完七色换装，再击鼓选号。全班一起玩，约 45 分钟。';
  open(rest?'确认舞台已清空？':'开启互动游戏？',`<p class="askBody">${desc}</p><div class="dialogActions">${btn('close','返回')}${btn('game','进入号码盘')}${btn('warm','跟跳热身','action')}</div>`)
 }
 function warm(){
@@ -342,7 +338,7 @@ function warm(){
  go('games')
 }
 function welcome(remote=false){
- if(!remote){line(0);send('hello')}
+ if(!remote)send('hello')
  const e=$('.welcomeSheep');if(!e)return;e.classList.add('hello');setTimeout(()=>e.classList.remove('hello'),1800)
 }
 function toggleSound(){s.mute=!s.mute;if(!s.mute&&!s.vol)s.vol=65;volume();top();sync();persist();toast(s.mute?'已静音':s.v==='shows'||s.v==='finale'?'本环节保持静音':'声音已开启')}
@@ -376,8 +372,6 @@ function doIt(cmd){
   case 'close':close();break;
   case 'desk':desk();break;
   case 'toStep':seekStep(+n);break;
-  case 'cues':Cues814.panel(s,open,i=>line(i,true));break;
-  case 'hush':Cues814.stop();for(const a of Object.values(sounds))a.pause();Cues814.status('试听已停止。');break;
   case 'tapDrum':
     if(locked())break;
    if(s.mute||!s.drum){$('#deskMsg').textContent='请先恢复声音，并把鼓声调到 0 以上。';break}
@@ -385,7 +379,7 @@ function doIt(cmd){
   case 'turnDate':sound('bell');break;
   case 'chapter':if(s.story!==+n){s.story=+n;commit();sound('bell')}break;
   case 'ignite':burst(.84,.24);send('ignite');sound('bell');break;
-  case 'wrap':confirm('结束 814晚会？','回到主舞台，保留本场盲盒进度与节目单。重新彩排可在主持台重置。','wrapped','结束晚会');break;
+  case 'wrap':confirm('结束 814晚会？','回到主舞台，保留本场抽签进度与节目单。重新彩排可在主持台重置。','wrapped','结束晚会');break;
   case 'wrapped':s.startAt=0;go('home');break;
   case 'schedule':schedule();break;
   case 'guide':guide();break;
@@ -399,7 +393,7 @@ function doIt(cmd){
   case 'swapQuality':s.low=!s.low;commit();desk();break;
   case 'home':
    if(s.v==='home'){close();break}
-   if(s.v==='shows'||s.v==='games'||s.v==='bridge'||s.introPlay)confirm('返回主舞台？','本环节会暂停，节目单和盲盒进度保留。','homeNow','返回主舞台');
+   if(s.v==='shows'||s.v==='games'||s.v==='bridge'||s.introPlay)confirm('返回主舞台？','本环节会暂停，节目单和抽签进度保留。','homeNow','返回主舞台');
    else go('home');break;
   case 'homeNow':go('home');break;
   case 'start':case 'replay':start();break;
@@ -428,8 +422,8 @@ function doIt(cmd){
   case 'end':s.photo=s.pose=false;go('finale');break;
   case 'photo':s.photo=true;s.pose=false;commit();break;
   case 'pose':s.photo=true;s.pose=!s.pose;commit();break;
-  case 'resetAll':confirm('重新开始晚会？','保留节目编排、开场时间与声音设置，清除本盘盲盒与计时，保留本机素材。','fresh','确认重置');break;
-  case 'fresh':{let {p,g,start,vol,mute,low,drum,captions,readLines}=s;music.pause();s={...make(),start,vol,mute,low,drum,captions,readLines};s.p.items=p.items;s.g.config=g.config;s.g.backing=g.backing;go('home');toast('已重置晚会，节目单保留。');break}
+  case 'resetAll':confirm('重新开始晚会？','保留节目编排、开场时间与声音设置，清除本盘抽签记录与计时，保留本机素材。','fresh','确认重置');break;
+  case 'fresh':{let {p,g,start,vol,mute,low,drum}=s;music.pause();s={...make(),start,vol,mute,low,drum};s.p.items=p.items;s.g.config=g.config;s.g.backing=g.backing;go('home');toast('已重置晚会，节目单保留。');break}
   case 'restore':if(saved){s=saved;saved=null;if(s.v==='intro')music.currentTime=s.pos;if(s.v==='games')Games.enter(s.g);commit()}break
  }
 }

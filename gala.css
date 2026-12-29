@@ -41,8 +41,6 @@ body:is([data-view=home],[data-view=intro],[data-view=finale]) #topbar{backgroun
 .choices .action{padding-inline:1.9em}.choices .alt{padding-inline:1.62em}.choices .action .ico{width:1em}
 .welcomeSheep{position:absolute;bottom:calc(var(--dock) - 9px);right:5.5vw;width:min(18vw,29vh);filter:drop-shadow(0 6px 10px #34061573);transform-origin:bottom center;z-index:1}
 .welcomeSheep .goat{display:block;width:100%;rotate:-6deg;animation:breathe 4.8s ease-in-out infinite;transform-origin:50% 90%;overflow:hidden}
-.welcomeSheep span{position:absolute;right:9%;top:-25%;padding:6px 18px;border-radius:20px 20px 2px 20px;background:#fff1c8;color:#792024;opacity:0;transform:scale(.8);transition:.3s;font-weight:bold;font-size:clamp(12px,1.12vw,20px);white-space:nowrap}
-.welcomeSheep:is(.hello,:hover) span{opacity:1;transform:scale(1)}
 .welcomeSheep.hello .goat{animation:jump .45s ease-in-out 2}
 @keyframes breathe{50%{transform:rotate(6deg) translateY(-7px)}}@keyframes jump{50%{transform:translateY(-11%) rotate(-7deg)}}
 .dock{position:absolute;inset:auto 0 0;z-index:2;height:var(--dock);display:grid;align-items:center;padding:0 3.5vw;background:linear-gradient(180deg,#570f1bef,#2e0611f7),repeating-linear-gradient(30deg,#ffce8955 0 1px,transparent 1px 6px);border-top:1px solid #f7b360;box-shadow:0 -6px 30px #51101555,inset 0 5px 0 #490c1a,inset 0 6px 0 #e5b36c4d}
@@ -143,7 +141,7 @@ button:hover .cameo{transform:translateY(-4px) rotate(-6deg);box-shadow:0 0 0 3p
  :root{--rail:57px;--dock:max(95px,13.8svh)}.logo{font-size:15px;gap:6px;letter-spacing:.035em}.logo img{width:27px}#topbar{gap:5px;padding:0 3vw}#topActions{font-size:12px;gap:10px}#topActions .collection{padding:0}#topActions .collection span,#topActions .collection:after{display:none}#topActions .collection .ico{width:18px;height:18px}#topActions .hostSwitch{padding:0 8px}
  .choices{gap:10px;font-size:14px}.choices .action,.choices .alt,.action,.alt{padding:.7em 1.03em}.choices .resumeBtn{position:absolute;top:100%;padding:.4em 0;font-size:12px}
  .homeWords{left:5vw}.homeWords h1{font-size:15.3vw}.homeWords p{font-size:3.18vw;letter-spacing:.035em}.soar{font-size:12px}
- .welcomeSheep{width:24vw;bottom:calc(var(--dock) + 3vh);right:1vw}.welcomeSheep span{font-size:11px;padding:4px 9px}
+ .welcomeSheep{width:24vw;bottom:calc(var(--dock) + 3vh);right:1vw}
  #stations strong{font:600 12px/1.25 "Microsoft YaHei",sans-serif;letter-spacing:0}.tinyFace .cameo{width:8vw}.albumTools{gap:11px;font-size:12px}.albumTools .alt,.albumTools .action{padding:8px}.caption{font-size:12px;gap:6px}.caption .alt{padding:6px}
  .endTools{font-size:12px}.miniSheep{gap:3vw;bottom:21%}.miniSheep .cameo{width:9vw}.transport{font-size:12px;gap:9px;bottom:6%}.playing time{font-size:12px}.track{width:32vw}.openCall svg{width:38vw}
  .panelTop{margin-inline:16px;padding-block:12px}#panelContent{padding:13px 15px 18px;font-size:14px}.slice{gap:8px}.slice time{font-size:12px}.slice .ico{display:none}.barBtns{grid-template-columns:1fr 1fr}.barBtns .alt{font-size:13px}.controlLine p{font-size:13px}.slice small{font-size:11px}.meter,.meter label{gap:7px}#notice{width:max-content;max-width:88vw;font-size:13px}

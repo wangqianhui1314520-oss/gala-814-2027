@@ -31,7 +31,7 @@ function home(s){
  <h1 class="brushTitle">灯火迎新</h1>
  <p>和喜羊羊一起，点亮新年的第一盏灯</p>
  <div class="choices hostOnly">${btn('start',icon('play')+'开启晚会','action')}${btn('edit',icon('list')+'编排节目')}</div>
- </div><button class="welcomeSheep" data-do="hello" aria-label="和喜羊羊打招呼"><span>欢迎来 814！</span>${sheep}</button>
+ </div><button class="welcomeSheep" data-do="hello" aria-label="让喜羊羊跳一跳">${sheep}</button>
  <div class="dock">${row(s)}</div>`
 }
 function panels(side=0){

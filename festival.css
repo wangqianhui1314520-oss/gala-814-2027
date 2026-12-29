@@ -31,20 +31,16 @@ body[data-view=home] #topbar{background:linear-gradient(#260310df,#3b061555 90%,
 .storyTabs button{color:#e8baa1;border-bottom:2px solid #fbb6783d;padding:2px 5px 5px;min-width:4.8em;font-size:clamp(13px,1.04vw,20px);letter-spacing:.1em}
 .storyTabs button[aria-current=step],.storyTabs button:hover{color:#ffd478;border-color:#ffd478}
 .storyGrid article{scrollbar-width:thin;scrollbar-color:#ffc07360 transparent}
-#speechCue{position:fixed;left:50%;bottom:14%;z-index:6;pointer-events:none;display:flex;align-items:center;gap:1.1em;padding:.62em 1.55em .62em 1em;transform:translateX(-50%);border-radius:4em;background:linear-gradient(98deg,#47101cf7,#681520f2);border:1px solid #ffc878d4;box-shadow:0 14px 34px #1e021477,0 0 0 4px #31051441;white-space:nowrap;animation:cue814 .27s ease-out;font:700 clamp(17px,1.95vw,44px)/1.4 var(--serif)}
-#speechCue span{font:600 .64em/1.2 "Microsoft YaHei",sans-serif;background:#ffce7b;color:#51101c;border-radius:2em;padding:.42em .84em}
-body[data-view=home] #speechCue{bottom:calc(var(--dock) + 3%)}
-@keyframes cue814{from{opacity:0;transform:translate(-50%,10px) scale(.9)}}
 #panel[open]{animation:dialog814 .21s ease-out}
 @keyframes dialog814{from{opacity:.2;transform:translateY(5px) scale(.985)}}
-#panel.flow814,#panel.speechBoard{width:min(93vw,680px)}
+#panel.flow814{width:min(93vw,680px)}
 #panel.flow814 .panelTop{padding-block:14px}
 #panel.flow814 #panelContent{padding-block:14px 19px}
 #panel input{accent-color:#ffc070}
-.plan814,.director,.step814,.cutLine,.cutBar,.cutTimes,.speechHead,.drumControl,.drumControl label{display:flex;align-items:center;gap:12px}
+.plan814,.director,.step814,.drumControl,.drumControl label{display:flex;align-items:center;gap:12px}
 .plan814{font-size:14px;justify-content:space-between;color:#edc7a8}
 .plan814 label{color:#fff0c9}.plan814 strong{color:#ffd587}
-.plan814 input,.cutTimes input{color:#ffdfac;padding:4px 6px;margin-left:5px;border:1px solid #f5b46788;border-radius:5px;background:#310513aa}
+.plan814 input{color:#ffdfac;padding:4px 6px;margin-left:5px;border:1px solid #f5b46788;border-radius:5px;background:#310513aa}
 .director{margin:13px 0 8px;padding:10px 12px;color:#ffe3b0;font-size:14px;line-height:1.55;background:linear-gradient(90deg,#ffb1431c,#ffb14308);border-left:2px solid #f5b467}
 .director span{font-weight:700;white-space:nowrap;color:#ffcf76}
 .step814{width:100%;font-size:15px;min-height:clamp(40px,6.05vh,55px);padding:4px 9px;gap:15px;border-bottom:1px solid #f9c97425;text-align:left}
@@ -59,26 +55,19 @@ body[data-view=home] #speechCue{bottom:calc(var(--dock) + 3%)}
 .drumControl{margin-top:13px}
 .drumControl label{flex:1}#drumGain{flex:1;min-width:55px}
 #drumLevel{width:3.5em;text-align:right}
-.drumControl .alt,.cutBar .alt{font-size:14px;padding:.48em 1.15em;min-height:2.5em}
-#deskMsg,.speechInfo,#cueStatus{font-size:13px;line-height:1.6;color:#f2c7a6;margin-top:9px}
-.speechHead{gap:20px;font-weight:bold}.speechHead input{vertical-align:-1px}
-.cut{margin-top:13px;padding:10px 0 12px;border-top:1px solid #edbb6b45}
-.cutLine,.cutBar{justify-content:space-between}.cutLine b{display:block;font:700 20px/1.6 var(--serif);margin-left:-.48em}
-.cutLine small,.cutLine a,.cutTimes{font-size:13px;color:#ffcf89}
-.cutBar{margin-top:6px}.cutLabel{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8b99a;font-size:13px}
-.cutTimes{margin-top:8px;flex-wrap:wrap}.cutTimes input{width:6em}.unbind{margin-left:auto;text-decoration:underline}
+.drumControl .alt{font-size:14px;padding:.48em 1.15em;min-height:2.5em}
+#deskMsg{font-size:13px;line-height:1.6;color:#f2c7a6;margin-top:9px}
 @media(max-width:1100px){#stations small time{display:none}#where{font-size:12px;padding-left:12px}}
 @media(orientation:portrait){
  .dragHint{right:1%;bottom:0;font-size:10px}
- #speechCue{font-size:clamp(14px,3.6vw,22px)}
  #intro .transport{width:94%}.storyTabs{margin-block:5px}
 }
 @media(max-width:640px){
  .logo{font-size:17px}#topActions .tourBtn span{display:none}#topActions .tourBtn .ico{width:18px;height:18px}
  .step814{gap:10px;padding:6px 3px;font-size:13px;min-height:45px}.step814 time{font-size:13px}.step814 time span,.step814 em,.step814 .ico,.plan814>span{display:none}.step814 i{font-size:12px;width:24px;height:24px}.step814 small{font-size:12px}
- .director{font-size:12px;gap:8px}.plan814{font-size:13px}.speechHead{gap:7px;font-size:13px}
- .drumControl{flex-wrap:wrap;justify-content:flex-end}.drumControl label{flex:1 1 100%}.cutLine b{font-size:16px}.cutLine a{font-size:11px}
- .cutBar .alt{padding:.4em .7em}.cutTimes{gap:5px}.cutTimes input{width:4.8em}.endTools{flex-wrap:wrap;justify-content:center;width:94%}
+ .director{font-size:12px;gap:8px}.plan814{font-size:13px}
+ .drumControl{flex-wrap:wrap;justify-content:flex-end}.drumControl label{flex:1 1 100%}
+ .endTools{flex-wrap:wrap;justify-content:center;width:94%}
  .endTools .alt,.endTools .action{padding-inline:.6em}
 }
 @media(max-height:600px){.storyTabs{display:none}#intro .transport{max-width:96%}#intro .playing{gap:7px;padding:0}#intro .track{width:16vw}}
