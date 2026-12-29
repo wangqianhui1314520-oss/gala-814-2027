@@ -98,15 +98,16 @@ function toast(t){
  if(audience)return;clearTimeout(notifyT);$('#notice').textContent=t;$('#notice').hidden=false;
  notifyT=setTimeout(()=>$('#notice').hidden=true,3000)
 }
+const lobbyAlbum=()=>s.v==='album'&&s.returnV==='home';
 function persist(){
  if(audience)return;
- if(saved&&s.v==='home'&&saved.v!=='home'){
+ if(saved&&(s.v==='home'||lobbyAlbum())&&saved.v!=='home'){
    for(const k of ['vol','mute','low','drum','start'])saved[k]=s[k];
     saved.p=structuredClone(s.p);
    try{localStorage.setItem(store,JSON.stringify(saved))}catch{}
    return
  }
- try{localStorage.setItem(store,JSON.stringify({...s,stamp:Date.now(),pos:s.v==='intro'?playhead():s.pos}))}catch{if(savedOK)toast('浏览器未启用本地保存，可在节目单中导出备份。');savedOK=false}
+ try{localStorage.setItem(store,JSON.stringify({...s,...(lobbyAlbum()?{v:'home',pic:0}:{}),stamp:Date.now(),pos:s.v==='intro'?playhead():s.pos}))}catch{if(savedOK)toast('浏览器未启用本地保存，可在节目单中导出备份。');savedOK=false}
 }
 function running(){return s.introPlay&&!s.frozen&&!music.paused&&!music.seeking&&music.readyState>=3}
 function pushClock(){
@@ -268,7 +269,9 @@ function render(){
 }
 function commit(){if(audience)return;render();sync();persist()}
 function go(v){
- close();saved=null;sessionReady=true;
+ close();
+ if(v!=='album'&&!(lobbyAlbum()&&v==='home'))saved=null;
+ sessionReady=true;
   if(s.v==='bridge'&&v!=='bridge'){s.bridge.at=0;Films.stop()}
   if(s.v==='intro'&&v!=='intro'){waitingOpening=false;music.pause();s.introPlay=false;s.pos=v==='album'?music.currentTime:0}
  if(s.v==='games'&&v!=='games')Games.stop(s.g);
@@ -418,7 +421,7 @@ function doIt(cmd){
   case 'return':leaveAlbum();break;
   case 'flip':s.flip=!s.flip;$('#album .arc').classList.toggle('reverse',s.flip);setTimeout(()=>{if(s.v==='album'&&!s.pic)commit()},450);sound('bell');break;
   case 'art':s.pic=+n;commit();break;
-  case 'picNext':case 'picPrev':s.pic=(s.pic+(a==='picNext'?0:13))%15+1;commit();break;
+  case 'picNext':case 'picPrev':s.pic=Paint.adjacentArt(s.pic,a==='picNext'?1:-1);commit();break;
   case 'end':s.photo=s.pose=false;go('finale');break;
   case 'photo':s.photo=true;s.pose=false;commit();break;
   case 'pose':s.photo=true;s.pose=!s.pose;commit();break;
@@ -511,6 +514,16 @@ setInterval(()=>{
  if(!s.frozen&&((s.v==='shows'&&s.p.mode==='live')||s.introPlay||s.v==='bridge'||s.v==='games'&&s.g.sessionAt))persist()
 },950);
 window.addEventListener('pagehide',()=>{if(!audience){send('disconnected');if(!s.frozen&&!saved)persist()}});
+// Direct access to a picture is a visit to the album, never a new session.
+if(!audience){
+ const link=new URL(location.href),number=Number(link.searchParams.get('art'));
+ if(Number.isInteger(number)&&number>0&&number<=Paint.artCount){
+   s.v='album';s.returnV='home';s.pic=number;
+   // Consume the shortcut once so a later refresh returns to the normal entrance.
+   link.searchParams.delete('art');
+   try{history.replaceState(history.state,'',link.href)}catch{}
+ }
+}
 render();requestAnimationFrame(loop);
 if(audience)ping('ready')
 })();

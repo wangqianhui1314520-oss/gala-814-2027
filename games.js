@@ -110,8 +110,24 @@ function danceSound(g){
   if(!D.scoreable(g))return '';
   return btn('music','','tool',g.backing?'music':'mute',`title="${g.backing?'关闭游戏节拍':'开启游戏节拍'}" aria-label="${g.backing?'关闭游戏节拍':'开启游戏节拍'}" aria-pressed="${g.backing}"`)
 }
+// Text hints belong to the eight puzzles only. A hint is never the answer.
+const puzzleArt=(g,t)=>t?.kind==='puzzle'&&!g.clip&&!g.track&&!g.answer;
+const clues={
+  snack:'想想手里的饼干，不必做减法。',
+  race:'你刚刚接替了谁的位置？',
+  month:'留意题目里的“至少”。',
+  water:'想想污渍最后去了哪儿。',
+  mirrorQ:'你往后退一步，它会怎样？',
+  future:'睡一觉起来，它就换了名字。',
+  seat:'一个人可以同时有两种身份。',
+  light:'想想夜里的教室，按一下开关会怎样？'
+};
 function steps(g,t){
-  if(t.kind==='puzzle')return `<div class="answerBox" aria-live="polite">${g.answer?'<b>谜底揭晓</b>'+esc(t.answer):'先猜一猜，听主持人揭晓'}</div>`;
+  if(t.kind==='puzzle'){
+    const hint=g.step==='demo'&&puzzleArt(g,t)&&clues[g.id];
+    const text=g.answer?'<b>谜底揭晓</b>'+esc(t.answer):hint?'线索 · '+esc(hint):'先猜一猜，听主持人揭晓';
+    return `<div class="answerBox" aria-live="polite">${text}</div>`
+  }
   if(t.kind==='listen')return `<div class="keywordBox"><span>听到</span><b>${esc(g.cue)}</b><span>就换向</span></div>${g.builtinSong?'<small class="audioCue">原片 13 · 只听声音，连着两次就翻掌两下。</small>':''}`;
   if(Films.is(g))return Films.directions(g);
   if(g.clip)return `<div class="answerBox">看视频，跟着画面一起做。</div>`;
@@ -124,6 +140,7 @@ function steps(g,t){
 }
 function cardView(g){
   const t=book[g.id],play=!!g.at,demo=g.step==='demo',ready=g.step==='ready',live=g.step==='live',bell=g.step==='bell',count=g.step==='count',riddle=t.kind==='puzzle';
+  const cover=ready&&puzzleArt(g,t);
   const teaching=(demo||ready)&&!(riddle&&g.answer);
   const cinema=Films.is(g),v=g.video,week=cinema&&g.id==='week';
   const canStock=!!D.sources[g.id]||g.id==='love';
@@ -135,14 +152,15 @@ function cardView(g){
   <div class="audienceOnly blueTitle">814 欢乐大冒险</div></div>`;
   return `<div class="taskStage ${g.zoom?'zoomed':''} ${live||count||bell?'running':''} ${g.clip?'film':''} ${cinema?'onAir':''}">${top}
    <div class="taskBody"><div class="movie">
-    <div class="demoScreen ${t.kind}">
+    <div class="demoScreen ${t.kind}${cover?' caseCover':''}">
+      ${cover?`<div class="casePhoto">${Paint.detective()}<span class="caseBadge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10a3 3 0 0 1 3-3"/></svg>草原小侦探</span></div>`:''}
       ${cinema?Films.shell(g):`<div class="theaterSky"></div><div class="floor"></div>
       <div class="demoLabel"><span class="demoNote">${live?(play?'挑战进行中':'挑战暂停'):bell?'挑战结束':name}</span><span class="speedTag">${g.speed}×</span></div>
       <canvas class="actor" role="img" aria-label="${esc(t.title)}动态示范"></canvas>
       <div class="demoTips" aria-live="polite"><small class="moveNum"></small><strong class="moveText"></strong></div>
       <div class="beatDots">${[0,1,2,3].map(i=>'<i></i>').join('')}</div>
       ${live||bell?'<div class="filmClock" data-clock></div>':''}`}
-      <div class="zoomBtn hostOnly">${tool('zoom',g.zoom?'缩回舞台':'放大示范',g.zoom?'small':'full')}</div>
+      <div class="zoomBtn hostOnly">${tool('zoom',g.zoom?'缩回舞台':cover?'放大画面':'放大示范',g.zoom?'small':'full')}</div>
       ${count?'<div class="countDown"><b>3</b><span>准备挑战</span></div>':''}
       ${bell&&!cinema?'<div class="timeUp">时间到</div>':''}
       ${!cinema?'<div class="movieLine"><i></i></div>':''}
@@ -275,6 +293,8 @@ function action(g,api,cmd){
     return
   }
   if(!isCard)return;
+  // A zoomed still hides the question panel. Bring it back before showing the clue.
+  if((a==='pause'||a==='replay')&&g.step==='ready'&&puzzleArt(g,t))g.zoom=false;
   if(Films.is(g)&&['pause','replay'].includes(a))return Films.toggle(g,api,a==='replay');
   switch(a){
     case 'warmDone':
@@ -337,6 +357,10 @@ function render(root,g,api){
   if(g.mode==='drum')api.model(root.querySelector('.drumArt'),'drum');
   if(g.mode==='award'||g.mode==='win')api.model(root.querySelector('.trophyArt'),'trophy');
   if(g.mode==='gift'){
+    // Start decoding during the ticket animation, never during the musical opening.
+    if(book[g.id]?.kind==='puzzle'&&!g.config?.[g.id]?.clip&&typeof Image!=='undefined'){
+      const photo=new Image();photo.src=Paint.img(16)
+    }
     const node=root.querySelector('.unseal'),to=node?.getBoundingClientRect?.();
     if(to?.height){
       const dx=origin?(origin.left+origin.width/2-to.left-to.width/2):0;

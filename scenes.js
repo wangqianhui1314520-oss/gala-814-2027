@@ -13,7 +13,7 @@ const path={
 };
 const icon=n=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${path[n]||path.enter}" ${n==='play'?'fill="currentColor"':''}/></svg>`;
 const pad=n=>String(n).padStart(2,'0'),img=n=>'素材/'+pad(n)+'.jpg';
-const titles=['','迎春长街','古巷灯影','喜羊羊和蓝衣少年','银发特写','金光贺岁','新春合影','云端草原','客厅舞狮','灯火街市','红装舞台','喜羊羊','美羊羊','懒羊羊','暖羊羊','沸羊羊'];
+const titles=['','迎春长街','古巷灯影','喜羊羊和蓝衣少年','银发特写','金光贺岁','新春合影','云端草原','客厅舞狮','灯火街市','红装舞台','喜羊羊','美羊羊','懒羊羊','暖羊羊','沸羊羊','草原小侦探'];
 const guests=[9,3,10,2,8,1,7,6,4,5];
 const ill=n=>`<img class="picture pic${n}" src="${img(n)}" alt="${titles[n]}" draggable="false">`;
 const face=i=>`<span class="cameo">${ill(11+i)}</span>`;
@@ -71,12 +71,24 @@ function origin(s){
  <p>${a.body}</p><div class="storyFoot">${a.tag}</div>
  <div class="hostOnly storyOps">${btn(i?'back':'home',icon('prev')+(i?'上一页':'首页'))}${btn('advance',(i===stories.length-1?'进入首个节目':'下一页')+icon('right'),'action')}</div></article></div>`
 }
+const artCount=titles.length-1;
+function adjacentArt(n,delta){
+ return (n-1+delta+artCount)%artCount+1
+}
+// Frame the original JPEG on stage; the album also links to the unabridged file.
+const detective=()=>`<span class="sleuthPane"><span class="sleuthClip">${ill(16)}</span></span>`;
 function album(s){
- let n=s.pic;
- return n?`<div class="artViewer"><div class="wideArt">${ill(n)}</div>
- <div class="caption">${btn('picPrev','←','alt hostOnly')}<span>${pad(n)} / 15　${titles[n]}</span>${btn('picNext','→','alt hostOnly')}${btn('album','返回画卷','alt hostOnly')}</div></div>`:
- `<div class="bookWrap"><h2>全员画卷</h2><div class="arc ${s.flip?'reverse':''}">${panels()}${guests.slice(0,5).map((_,i)=>`<button class="panelHit" style="left:${i*20}%" data-do="art:${guests[i+(s.flip?5:0)]}" aria-label="查看${titles[guests[i+(s.flip?5:0)]]}"></button>`).join('')}</div>
- <div class="albumTools hostOnly">${btn('return',icon('prev')+'返回现场')}${btn('flip',icon('turn')+(s.flip?'翻到正面':'翻到背面'),'action')}${[11,12,13,14,15].map((n,i)=>btn('art:'+n,face(i),'tinyFace')).join('')}</div></div>`
+ const n=Number.isInteger(s.pic)&&s.pic>0&&s.pic<=artCount?s.pic:0;
+ if(n){
+   const special=n===16;
+   const original=special?`<a class="alt fullPhoto hostOnly" href="${img(n)}" target="_blank" rel="noopener" title="在新窗口打开完整图片">原图 ${icon('enter')}</a>`:'';
+   return `<div class="artViewer${special?' caseViewer':''}"><div class="wideArt">${special?detective():ill(n)}</div>
+    <div class="caption"><button class="alt hostOnly" data-do="picPrev" aria-label="上一张">←</button><span>${pad(n)} / ${artCount}　${titles[n]}</span><button class="alt hostOnly" data-do="picNext" aria-label="下一张">→</button>${original}${btn('album','返回画卷','alt hostOnly')}</div></div>`
+ }
+ const portraits=[11,12,13,14,15].map((n,i)=>btn('art:'+n,face(i),'tinyFace')).join('');
+ return `<div class="bookWrap"><h2>全员画卷</h2><div class="arc ${s.flip?'reverse':''}">${panels()}${guests.slice(0,5).map((_,i)=>`<button class="panelHit" style="left:${i*20}%" data-do="art:${guests[i+(s.flip?5:0)]}" aria-label="查看${titles[guests[i+(s.flip?5:0)]]}"></button>`).join('')}</div>
+ <div class="albumTools hostOnly">${btn('return',icon('prev')+'返回现场')}${btn('flip',icon('turn')+(s.flip?'翻到正面':'翻到背面'),'action')}<div class="albumFaces">${portraits}</div>
+ <button data-do="art:16" class="featureArt" aria-label="查看草原小侦探"><span class="featureThumb" aria-hidden="true">${detective()}</span>${titles[16]}${icon('right')}</button></div></div>`
 }
 function finale(s){
  const photo=s.photo;
@@ -87,5 +99,5 @@ function finale(s){
  <div class="miniSheep">${[0,1,2,3,4].map(face).join('')}</div>
  <div class="hostOnly endTools">${photo?btn('back','返回清唱')+btn('pose',icon(s.pose?'turn':'pause')+(s.pose?'继续烟花':'定格合影'),'action')+btn('clean','隐藏操作栏')+btn('wrap','结束晚会'):btn('pose','直接合影')+btn('photo','全员谢幕'+icon('right'),'action')}</div></div>`
 }
-window.Paint={storyCount:stories.length,icon,btn,ill,img,face,chase,home,intro,origin,album,finale};
+window.Paint={artCount,adjacentArt,detective,storyCount:stories.length,icon,btn,ill,img,face,chase,home,intro,origin,album,finale};
 })();
