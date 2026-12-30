@@ -29,16 +29,14 @@
   function init() {
     return {
       part: 0, idx: 0, mode: 'cue', since: 0, elapsed: 0, style: 'motion',
-      items: Array.from({ length: 16 }, (_, i) => ({
-        name: '节目 ' + pad(i + 1), actor: '', mins: 6
-      }))
+      av: Program814.freshAV(), items: Program814.fresh()
     };
   }
 
   function migrate(old) {
-    if (!Array.isArray(old?.items) || !old.items.length) return init();
+    if (!Array.isArray(old?.items) || !old.items.length || Program814.placeholder(old.items)) return init();
     const p = { ...init(), ...old, items: old.items.map((r,i) => ({
-      name: nameOf(r, i).slice(0,40), actor: String(r?.actor || '').slice(0,80),
+      asset: Program814.identity(r), name: nameOf(r, i).slice(0,40), actor: String(r?.actor || '').slice(0,80),
       mins: Math.min(180, Math.max(.5, Math.round((+r?.mins || 6)*2)/2))
     })) };
     if (old.part === 1) {
@@ -50,19 +48,35 @@
       p.elapsed = p.since = 0;
     } else p.part = old.part === 3 ? 3 : 0;
     p.idx = index(p);
+    p.av = Program814.restoreAV(p);
     return p;
   }
 
   function gotoPart(p, part, idx = 0) {
     const rest = part === 3;
-    Object.assign(p, { part: rest ? 3 : 0, idx: Math.max(0, idx), mode: rest ? 'live' : 'cue',
+    Object.assign(p, { av: Program814.freshAV(), part: rest ? 3 : 0, idx: Math.max(0, idx), mode: rest ? 'live' : 'cue',
       since: rest ? Date.now() : 0, elapsed: 0 });
   }
 
-  function advance(p, api) {
+  function advance(p, api, confirmed = false) {
     if (api.audience || active?.pending) return;
     if (waiting(p)) return api.games();
     const i = index(p);
+    const a = Cue814.asset(p), av = Cue814.state(p);
+    if (a?.mode==='image' && !av.court && !confirmed && p.style!=='black' && p.style!=='plain') {
+      Cue814.control(p,api,'cover'); return;
+    }
+    if (!confirmed && p.mode!=='cue' && (a?.mode==='image' || av.phase==='playing' || av.phase==='paused' && av.pos>.04)) {
+      if (!active?.nodes.check) {api.reveal?.(); if(active?.nodes.check)advance(p, api); return}
+      const nodes=active.nodes;
+      active.pending={end:true};
+      nodes.check.hidden=false;
+      nodes.check.querySelector('strong').textContent=a.mode==='image'?'演出已结束，撤下布景？':'节目尚未播完，确定切场？';
+      nodes.target.textContent='接下来 · '+data(p).nextTitle;
+      nodes.check.querySelector('[data-sh-do=switch]').textContent='确认切场';
+      nodes.check.querySelector('button').focus();
+      return;
+    }
     if (i >= 0 && p.mode === 'cue') {
       p.mode = 'live'; p.since = Date.now();
     } else {
@@ -91,7 +105,8 @@
     const actor = String(item?.actor || '').trim();
     const nextTitle = next ? nameOf(next, i) : rest ? '击鼓传花 · 表情猜词' : '撤台换场';
     const cue = p.mode === 'cue';
-    const action = empty ? '进入换场' : rest ? '舞台已清空' : cue ? '确认开演' :
+    const action = empty ? '进入换场' : rest ? '舞台已清空' :
+      Cue814.asset(p)?.mode==='image' && !Cue814.state(p).court && !['black','plain'].includes(p.style) ? '切换公堂，开始表演' : cue ? (Cue814.asset(p)?.src?'只开始计时':'确认开演') :
       next ? '结束，报幕下一项' : '结束，进入撤台换场';
     return { rest, empty, idx, item, count, next, title, actor, nextTitle, action, cue,
       duration: rest ? 600 : Math.max(1, Math.round((+item?.mins || 6) * 60)) };
@@ -115,6 +130,7 @@
     if (style === 'black' || style === 'plain') {
       return '<div class="sh-stage sh-' + style + '" aria-label="' + styles[style] + '"></div>';
     }
+    if (Cue814.asset(p)) return Backdrops814.stage(p,d,api,esc);
     const motion = style === 'motion' && !api.low && p.mode !== 'pause';
     const age = spent(p, Date.now());
     const open = !d.rest && !d.empty && !d.cue;
@@ -163,8 +179,9 @@
     const order = runningOrder(p, d);
     const state = d.empty ? '等待编排' : d.cue ? (d.rest ? '待开始' : '候场报幕') :
       p.mode === 'pause' ? '计时暂停' : d.rest ? '倒计时' : '演出中';
-    const status = p.style === 'plain' || p.style === 'black' ? '已隐藏报幕与倒计时' :
-      api.low && p.style === 'motion' ? '低画质 · 静态显示' : '现场静音';
+    const status = p.style === 'plain' || p.style === 'black' ? (Cue814.asset(p)?.src?'布景已隐藏，音频仍可点播':'已隐藏报幕与倒计时') :
+      api.low && p.style === 'motion' ? '轻量模式 · 静态布景' : Cue814.asset(p)?.src ? 'K 播放 / 暂停　R 重播' :
+        Cue814.asset(p)?.mode==='image' ? 'K 切换布景' : '现场表演';
     const nextNote = d.next ? [d.next.actor, d.next.mins + ' 分钟'].filter(Boolean).join(' · ') :
       p.part === 3 ? '进入前需再次确认' : '10 分钟';
     const allStyles = Object.entries(styles).map(([k, label]) =>
@@ -173,7 +190,7 @@
     return '<div class="sh-layout"><div class="sh-deck">' +
       '<section class="sh-monitor">' + order.steps +
         '<div class="sh-top"><strong><i></i> 大屏预览</strong><span>' + status + '</span></div>' +
-        '<div class="sh-preview">' + stage(p, d, api) + '</div>' +
+        '<div class="sh-preview">' + stage(p, d, api) + '</div>' + Cue814.buttons(p) +
         '<div class="sh-modes" role="group" aria-label="大屏背景">' + allStyles + '</div>' + order.jump +
       '</section>' +
       '<section class="sh-panel">' +
@@ -187,14 +204,14 @@
         '<div class="sh-timer"' + (d.empty ? ' hidden' : '') + '>' +
           '<div class="sh-row"><span data-sh="label">剩余</span><span>计划 ' + clock(d.duration) + '</span></div>' +
           '<div class="sh-row"><b data-sh="remain"></b>' +
-            (d.cue ? '' : '<button type="button" data-sh-do="pause">' +
-              (p.mode === 'pause' ? '继续计时' : '暂停计时') + '</button>') + '</div>' +
+            (d.cue ? '' : '<button type="button" data-sh-do="pause" title="计时暂停时，正在播放的素材也会暂停">' +
+              (Cue814.state(p).phase==='playing'?(p.mode==='pause'?'继续演出':'暂停演出'):(p.mode === 'pause' ? '继续计时' : '暂停计时')) + '</button>') + '</div>' +
           '<div class="sh-track"><i data-sh="progress"></i></div>' +
         '</div>' +
         '<div class="sh-next"><span>接下来</span><div><strong>' + esc(d.nextTitle) + '</strong>' +
           '<p>' + esc(nextNote) + '</p></div></div>' +
         '<button type="button" class="sh-go" data-sh-do="go">' + d.action + '<span> →</span></button>' +
-        '<div class="sh-row sh-foot"><span>仅手动切场</span><span data-sh="total"></span></div>' +
+        '<div class="sh-row sh-foot"><span>' + (d.cue && Cue814.asset(p)?.src ? '点播放也会开始计时' : '仅手动切场') + '</span><span data-sh="total"></span></div>' +
         '<div class="sh-check" data-sh="check" hidden role="alertdialog" aria-label="确认切换节目">' +
           '<strong>结束当前计时并重新报幕？</strong><p data-sh="target"></p>' +
           '<div><button type="button" data-sh-do="cancel">保留当前</button>' +
@@ -208,6 +225,7 @@
     const offset = root.querySelector?.('.sh-layout')?.scrollTop || 0;
     const d = data(p);
     root.innerHTML = api.audience ? stage(p, d, api) : controls(p, d, api);
+    Cue814.mount(root,p,api);
     if (!api.audience && offset) root.querySelector('.sh-layout').scrollTop = offset;
     const nodes = Object.create(null);
     for (const el of root.querySelectorAll('[data-sh]')) nodes[el.dataset.sh] = el;
@@ -216,6 +234,7 @@
       if (api.audience || !item || i === d.idx) return;
       if (!confirmed && !d.empty && p.mode !== 'cue') {
         active.pending = { i };
+        nodes.check.querySelector('[data-sh-do=switch]').textContent='确认报幕';
         nodes.check.hidden = false;
         nodes.check.querySelector('strong').textContent = '结束当前计时并重新报幕？';
         nodes.target.textContent = '第 ' + pad(i+1) + ' 项 · ' + nameOf(item, i);
@@ -247,9 +266,13 @@
       if (!key || api.audience) return;
       if (active.pending) {
         if (key === 'cancel') cancel();
-        else if (key === 'switch') jump(active.pending.i, true);
+        else if (key === 'switch') {
+          if(active.pending.end){active.pending=null;advance(p,api,true)}
+          else jump(active.pending.i, true);
+        }
         return;
       }
+      if (Cue814.control(p,api,key)) return;
       if (key === 'prev') jump(+button.dataset.shIdx);
       else if (key === 'edit') api.edit();
       else if (key === 'go') advance(p, api);
@@ -270,6 +293,7 @@
 
   function tick(root, p, api) {
     if (!active || active.root !== root) return;
+    Cue814.tick();
     const { duration, nodes } = active;
     if (api.audience && !nodes.public) return;
     const now = Date.now();
@@ -298,5 +322,5 @@
     active = null;
   }
 
-  window.Shows = { init, migrate, gotoPart, data, render, stop, tick, advance };
+  window.Shows = { pending:()=>!!active?.pending, init, migrate, gotoPart, data, render, stop, tick, advance };
 })();

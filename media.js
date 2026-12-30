@@ -3,57 +3,13 @@
 'use strict';
 const D=Director814,V='814.showcase.local.v1',cache=new Map();
 let dbp,active,request=0,preview,audioLevel=1,markSession;
-// Site static responses may deliver the complete movie with a zero-length seekable range.
-// Keep at most four recent same-site media Blobs. Local files still use native file: playback.
-const prepared=new Map(),allow=/^(?:films\/(?:0[1-9]|1[0-9]|2[01])\.mp4|序曲\.m4a|跳跳节拍\.mp3)$/;
-const publicURL=path=>/^films\/(04|10|13|21)\.mp4$/.test(path)&&/^https?:$/.test(window.location?.protocol)?path+'?rev=814g1':path;
-function buffer(path){
-  if(!allow.test(path)||!/^https?:$/.test(window.location?.protocol)||!window.fetch||!window.URL?.createObjectURL)return null;
-  let entry=prepared.get(path);
-  if(entry){prepared.delete(path);prepared.set(path,entry);return entry}
-  const control=new AbortController(),timeout=setTimeout(()=>control.abort(),25000);
-  entry=fetch(publicURL(path),{signal:control.signal,mode:'same-origin',credentials:'same-origin'}).then(async res=>{
-    if(!res.ok||res.status===206)throw Error('incomplete');
-    const raw=await res.blob();
-    if(!raw.size||/text\/html/i.test(raw.type))throw Error('not media');
-    const type=path.endsWith('.mp4')?'video/mp4':path.endsWith('.m4a')?'audio/mp4':'audio/mpeg';
-    return raw.type===type?raw:raw.slice(0,raw.size,type)
-  }).catch(()=>{if(prepared.get(path)===entry)prepared.delete(path);return null}).finally(()=>clearTimeout(timeout));
-  prepared.set(path,entry);
-  if(prepared.size>4)prepared.delete(prepared.keys().next().value);
-  return entry
-}
+// All packaged media share the same on-demand and preflight cache.
 function seekable(a,t){
   if(!a.seekable||t<=.001)return true;
   for(let i=0;i<a.seekable.length;i++)if(a.seekable.start(i)<=t&&a.seekable.end(i)>=t-.015)return true;
   return false
 }
-function loadPackaged(a,path,ready){
-  // GitHub Pages supports byte ranges. Let the decoder start these fast-start MP4s
-  // on the first frames instead of waiting for a full Blob on a slow classroom link.
-  // The offline file and simple HTTP rehearsal-server paths remain unchanged.
-  if(window.location?.protocol==='https:'&&allow.test(path)&&path.endsWith('.mp4')){
-    a.src=publicURL(path);ready?.();return ()=>{}
-  }
-  let disposed=false,url;
-  const use=blob=>{
-    if(disposed)return;
-    if(blob){
-      try{url=URL.createObjectURL(blob)}catch{}
-    }
-    const retry=event=>{
-      if(!url||disposed)return;
-      event.stopImmediatePropagation();
-      URL.revokeObjectURL(url);url='';a.src=publicURL(path);ready?.()
-    };
-    if(url)a.addEventListener('error',retry,{once:true,capture:true});
-    a.src=url||publicURL(path);
-    ready?.()
-  };
-  const pending=buffer(path);
-  if(pending)pending.then(use);else use(null);
-  return ()=>{disposed=true;if(url)URL.revokeObjectURL(url)}
-}
+function loadPackaged(a,path,ready){return Prep814.load(a,path,ready)}
 function ensureBeat(){
   if(backing)return;
   backing=new Audio();backing.loop=true;
@@ -283,5 +239,5 @@ function configure(g,api){
   $('#bindAsset').onclick=()=>apply(true);$('#useBuiltin').onclick=()=>apply(false);
   $('#dropAsset').onclick=e=>{if(e.target.dataset.confirm)apply(false,true);else{e.target.dataset.confirm='1';e.target.textContent='确认移除'}}
 }
-window.Media814={buffer,seekable,loadPackaged,stop,hold,attach,pump,configure,hidePanel,addMark,setVolume,fromLRC,uniqueMarks,esc};
+window.Media814={seekable,loadPackaged,stop,hold,attach,pump,configure,hidePanel,addMark,setVolume,fromLRC,uniqueMarks,esc};
 })();

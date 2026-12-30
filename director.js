@@ -69,7 +69,8 @@ function chase(g,t=Date.now()){
   return g.queue[Math.min(18,Math.floor(19*(1-(1-progress)**1.92)))]
 }
 function drum(g){if(!remaining(g).length)return false;board(g);g.mode='drum';g.fromDrum=false;g.length=8000+Math.floor(9001*Math.random());start(g);return true}
-function newVideo(n){return {n,pos:0,ended:false,error:'',clock:0}}
+let playId=0;
+function newVideo(n){return {n,serial:++playId,pos:0,ended:false,error:'',clock:0}}
 function useStock(g){
   g.video=sources[g.id]?newVideo(sources[g.id][0]):null;
   g.clip=g.mutedDemo=g.track=false;

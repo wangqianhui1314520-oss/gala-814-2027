@@ -86,12 +86,14 @@ function problem(a,decode){
  if(a!==active||a.held||a.g.video.error)return;
  const g=a.g;
  if(a.api.remote){a.node.style.opacity='0';return}
+ if(decode)Prep814.markFailure(file(a.n));
  g.at=0;g.zoom=false;
  g.video.error=decode?'读取失败，请重试或先做其他签':'点击播放继续';
  a.api.commit()
 }
 function play(a){
  if(a!==active||a.preparing||a.starting||a.held||!canPlay(a.g)||!a.node.paused)return;
+ if(a.node.ended||a.tail)return;
  a.starting=true;
  a.node.play().then(()=>{if(a===active&&(!canPlay(a.g)||a.held))a.node.pause()})
   .catch(e=>{if(e.name!=='AbortError')problem(a,e.name!=='NotAllowedError')})
@@ -115,19 +117,25 @@ function clock(a,stamp=Date.now()){
  v.pos=t;v.clock=stamp;g.elapsed=t*1000;g.at=stamp;
  status(a,t);
  if(stamp-a.sync>290){
-   a.sync=stamp;api.patch('reelClock',{n,t,stamp,run:!node.paused&&node.readyState>=3&&!node.seeking})
+   a.sync=stamp;api.patch('reelClock',{n,t,stamp,serial:v.serial,run:!node.paused&&node.readyState>=3&&!node.seeking})
  }
 }
 function received(data){
  const a=active;
  if(!a||!a.api.remote||a.held||data?.n!==a.n||!canPlay(a.g))return;
  const g=a.g,v=g.video;
+ if(v.serial!==data.serial||a.node.ended||a.tail)return;
  v.pos=data.t;v.clock=data.stamp;
  if(!data.run){
    a.node.pause();seek(a,data.t,.125);return
  }
  const offset=timelinePos(a,Date.now());
- if(!a.node.seeking)seek(a,offset,.16);
+ if(!a.node.seeking){
+   const drift=offset-a.node.currentTime;
+   if(Math.abs(drift)>.48)seek(a,offset);
+   const rate=g.speed*(Math.abs(drift)<.085?1:1+.035*Math.sign(drift));
+   if(a.node.playbackRate!==rate)a.node.playbackRate=rate;
+ }
  play(a)
 }
 function timelinePos(a,now){
@@ -142,6 +150,11 @@ function mount(root,g,api){
  if(active?.n!==n||active?.node.error&&!v.error)stop();
  if(!active)active=create(n);
  const a=active,node=a.node;
+ if(a.serial!==v.serial){
+   a.serial=v.serial;a.tail=false;a.sync=0;
+   if(node.readyState>=1&&node.currentTime>0)seek(a,0,.001)
+ }
+ if(v.ended)a.tail=true;
  Object.assign(a,{g,api,held:api.frozen,bar:root.querySelector('.reelProgress i'),now:root.querySelector('[data-reel-now]'),
    timer:root.querySelector('[data-clock]'),painted:-1});
  host.appendChild(node);volume(api.mute||api.frozen?0:api.level);
@@ -152,9 +165,10 @@ function mount(root,g,api){
  node.onwaiting=()=>buffering(true);
  node.oncanplay=node.onplaying=()=>buffering(false);
  node.onerror=()=>{if(!node.src?.startsWith('blob:')){buffering(false);problem(a,true)}};
- node.onended=()=>{if(a.node.ended)finish(a)};
+ node.onended=()=>{if(a.node.ended){a.tail=true;finish(a)}};
  node.ontimeupdate=()=>clock(a);
- seek(a,timelinePos(a,Date.now()),.035);status(a,v.pos);
+ if(!a.tail||v.ended&&Math.abs(node.currentTime-duration(n))>.15)seek(a,timelinePos(a,Date.now()),.045);
+ status(a,v.pos);
  if(canPlay(g)&&!api.frozen){
    if(!api.remote)api.quiet();
    play(a)

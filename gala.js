@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {icon,btn,face}=Paint,modal=$('#panel'),deck=$('#panelContent'),music=$('#opening');
-const store='gala.814.2027.v5',audience=location.hash.startsWith('#screen=');
+const store='gala.814.2027.v6',audience=location.hash.startsWith('#screen=');
 function channelKey(){
  if(audience)return location.hash.slice(8);
  let k=crypto.randomUUID?.()||Math.random().toString(36).slice(2);
@@ -20,6 +20,7 @@ let s=make(),saved,screenWin=null,friend=false,notifyT,ctx,master,last='',clean=
 const old=()=>{try{return JSON.parse(localStorage.getItem(store))}catch{return null}};
 if(!audience){
  saved=old();
+ if(!saved)try{saved=JSON.parse(localStorage.getItem('gala.814.2027.v5'))}catch{}
  if(!saved)try{saved=JSON.parse(localStorage.getItem('gala.814.2027.v4'))}catch{}
   if(!saved)try{saved=JSON.parse(localStorage.getItem('gala.814.2027.v3'))}catch{}
  if(!saved)try{
@@ -58,13 +59,14 @@ if(!audience){
    if(waitingOpening&&s.v==='intro'&&!s.frozen){waitingOpening=false;play()}
  })
 }
-const sounds={bell:new Audio('羊铃.wav'),applause:new Audio('掌声.mp3'),pop:new Audio('开盒.mp3')};
+const sounds={bleat:new Audio('acts/bleat.wav'),bell:new Audio('羊铃.wav'),applause:new Audio('掌声.mp3'),pop:new Audio('开盒.mp3')};
 function unlock(){
  if(audience)return;
  try{if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch{}
 }
 function quiet(){Media814.hold();Drum814.stop();for(const a of Object.values(sounds))a.pause();if(master)master.gain.value=0}
 function volume(){
+  Cue814.volume(audience||s.frozen||s.black||s.mute||s.v!=='shows'?0:s.vol/100);
   Films.volume(audience||s.frozen||s.black||s.mute||!(s.v==='games')?0:s.vol/100);
   Media814.setVolume(audience||s.frozen||s.black||s.mute||s.v!=='games'?0:s.vol/100);
  music.muted=s.mute||audience||s.black;music.volume=s.vol/100;
@@ -81,7 +83,7 @@ function sound(name){
  if(name==='drum'||name==='bell'){Stage3D.pulse();send('pulse')}
  if(name==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38);send('glitter');return}
  if(name==='win'){burst(.4,.32);burst(.67,.25);send('win');if(!s.mute)foley('applause');return}
- if(name==='stopDrum'){Drum814.stop();if(!s.mute)foley('bell');return}
+ if(name==='stopDrum'){Drum814.stop();if(!s.mute)foley('bleat');return}
  if(s.mute)return;
  if(name==='tick'){
   unlock();if(!ctx)return;master.gain.value=s.vol/100;
@@ -131,11 +133,12 @@ window.addEventListener('message',e=>{
   if(type==='sync'){
    let stay=sessionReady&&s.v===data.v&&data.frozen;
    sessionReady=true;s=data;
-    if(stay){Films.hold();Media814.hold();document.body.classList.add('frozen');document.body.classList.toggle('black',s.black);$('#veil').hidden=false}
+    if(stay){Cue814.hold();Films.hold();Media814.hold();document.body.classList.add('frozen');document.body.classList.toggle('black',s.black);$('#veil').hidden=false}
    else render()
   }
-  if(type==='disconnected')sessionReady=false;
+  if(type==='disconnected'){sessionReady=false;Cue814.hold();Films.hold()}
    if(type==='clock'&&s.v==='intro'&&!s.frozen){s.pos=data.pos;s.since=data.t;s.followAudio=data.run;Paint.chase(drawRoot,playhead())}
+   if(type==='actClock'&&!s.frozen&&s.v==='shows')Cue814.received(data);
    if(type==='reelClock'&&!s.frozen&&(s.v==='games'))Films.received(data);
   if(type==='glitter'){burst(.5,.43);burst(.36,.33);burst(.64,.38)}
   if(type==='ignite')burst(.84,.24);
@@ -179,6 +182,7 @@ function open(title,html,size=''){
 }
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 function top(){
+ if(!audience)Prep814.paint();
  const el=$('#where');el.textContent=Flow814.label(s)||(s.v==='album'?label.album:'');
  const fill=(cmd,ico,text,title)=>{let x=$('#topbar [data-do="'+cmd+'"]');x.innerHTML=icon(ico)+(text?'<span>'+text+'</span>':'');x.title=title;x.setAttribute('aria-label',title)};
  fill('schedule','clock','晚会流程','晚会流程');fill('album','album','全员画卷','全员画卷');fill('sound',s.mute?'mute':'sound','',s.mute?'开启声音':'全场静音');
@@ -204,18 +208,19 @@ function desk(){
  open('主持台',`<div class="controlLine">
  <div><label>两块屏幕，独立显示</label><p>将观众屏拖至扩展桌面，双击全屏。声音只从本机播放。</p></div>
  <button class="action" data-do="screen" id="connect">${friend?'观众屏已连接':'打开观众屏'}</button></div>
- <div class="barBtns">${btn('schedule',icon('clock')+'晚会流程')}${btn('edit',icon('list')+'节目编排')}${btn('swapQuality',s.low?'切到立体模式':'切到轻量模式')}${btn('clean',icon('full')+'隐藏操作栏')}</div>
+ <div class="barBtns"><button data-do="prep" data-preflight><i></i><span>一键备场</span></button>${btn('schedule',icon('clock')+'晚会流程')}${btn('edit',icon('list')+'节目编排')}${btn('swapQuality',s.low?'切到立体模式':'切到轻量模式')}${btn('clean',icon('full')+'隐藏操作栏')}</div>
  <div class="controlLine"><div><label>${s.p.items.length} 个节目 · 表演 ${mins} 分钟</label><p>${over||('预计另留 '+(130-mins)+' 分钟串场')}。当前进度自动保存在此浏览器。</p></div>${btn('resumeShow','回到表演')}</div>
  <div class="meter">${btn('toggleSound',icon(s.mute?'mute':'sound')+(s.mute?'恢复声音':'静音'))}<label>音量 <input type="range" id="loud" min="0" max="100" value="${s.vol}"> <output id="level">${s.vol}%</output></label></div>
  <div class="drumControl"><label>鼓声 <input type="range" id="drumGain" min="0" max="155" step="5" value="${s.drum}"> <output id="drumLevel">${s.drum}%</output></label>${btn('tapDrum','试鼓')}</div>
  <p id="deskMsg" aria-live="polite">${locked()?'本环节锁定音效，回到首页可试鼓。':'默认加强鼓声，扬声器音量仍由总音量控制。'}</p>
  <div class="barBtns">${btn('hold',icon('pause')+'冻结画面')}${btn('black','临时黑屏')}${btn('resetAll','重新开场')}${btn('guide','操作说明')}</div><p class="subtle">空格 推进　·　M 静音　·　F 全屏　·　H 隐藏操作　·　Esc 恢复</p>`,'desk');
+ Prep814.paint();
  $('#loud').oninput=e=>{s.vol=+e.target.value;s.mute=!s.vol;volume();top();$('#level').textContent=s.vol+'%';persist()};
  $('#loud').onchange=()=>desk();
  $('#drumGain').oninput=e=>{s.drum=+e.target.value;Drum814.set(s.drum);$('#drumLevel').textContent=s.drum+'%';persist()}
 }
 function guide(){
- open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先编辑连续节目单，再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>开场与表演</h3><p>T 打开晚会流程。序曲同步展开十幅画，片名停下后按空格继续。节目单连续演出，计时到点只提醒。撤台换场保持静音。</p><h3>击鼓传花</h3><p>D 击鼓，空格可提前停鼓。输入两位数 01–28，或按 N 从剩余签里随机抽取。21 张视频签和 7 张现场签均不重复。先读人数，等人到齐，按 K 播放或暂停，R 重播，Z 放大。S 暂缓，L 回号码盘，G 打开主持控制可放回暂缓签。学科签有两关。</p><h3>表情猜词与祝福</h3><p>传花结束后点“表情猜词”。按 I 给提示，空格揭晓，再按一次下一题。← 回上一题。最后一次空格进入全班新年祝福，停留到主持人结束。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
+ open('现场操作说明',`<div class="notes"><h3>彩排与投影</h3><p>先点「一键备场」，检查完成后试播音视频。再打开观众屏。两块屏幕不要设成复制模式。拖动观众屏到投影，双击画面全屏。没有投影时，用 F 全屏、H 隐藏操作栏，按 Esc 还原。</p><h3>开场与表演</h3><p>T 打开晚会流程。序曲同步展开十幅画，片名停下后按空格继续。报幕后按 K 播放或暂停节目素材，R 重播。第 8 项支持只听原声。第 10 项点击封面或按 K 切换公堂，谢幕后确认撤台。媒体播完和计时到点都不自动切场。</p><h3>击鼓传花</h3><p>D 击鼓，空格可提前停鼓。停鼓后响一声羊叫。输入两位数 01–28，或按 N 从剩余签里随机抽取。21 张视频签和 7 张现场签均不重复。先读人数，等人到齐，按 K 播放或暂停，R 重播，Z 放大。S 暂缓，L 回号码盘，G 打开主持控制可放回暂缓签。学科签有两关。</p><h3>表情猜词与祝福</h3><p>传花结束后点“表情猜词”。按 I 给提示，空格揭晓，再按一次下一题。← 回上一题。最后一次空格进入全班新年祝福，停留到主持人结束。</p><h3>应急</h3><p>P 冻结或恢复，B 临时黑屏，M 静音，Esc 关闭浮层、恢复界面。若画面卡顿，主持台可切换轻量模式。刷新后，可从首页继续上次现场。</p><h3>元旦故事资料</h3><a href="https://www.news.cn/politics/2022-12/31/c_1129246729.htm" target="_blank" rel="noopener">新华社 · 元旦的由来 ↗</a>　<a href="https://zh.wikisource.org/zh-hans/申報/1926/01/03" target="_blank" rel="noopener">《申报》· 元旦恳亲会 ↗</a>　<a href="https://www.tsinghua.org.cn/info/1954/14412.htm" target="_blank" rel="noopener">清华校友 · 班级晚会 ↗</a>　<a href="https://news.xjtu.edu.cn/info/1219/145076.htm" target="_blank" rel="noopener">西安交大 · 八十年代元旦联欢 ↗</a></div><div class="dialogActions">${btn('desk','返回主持台')}</div>`)
 }
 function edit(){
  open('编排节目','', 'editing');ProgramEditor.open(deck,s.p,p=>{s.p=p;close();commit();toast('节目单已保存')})
@@ -225,7 +230,7 @@ function confirm(text,body,action,yes){
 }
 function api(){
  const [h,m]=s.start.split(':').map(Number);
-  return {audience,remote:audience,low:s.low,mute:s.mute,frozen:!!s.frozen,level:s.vol/100,open,close,quiet,toast,persist,patch:send,gameMinute:h*60+m+150,startAt:s.startAt,commit,exit:()=>go('home'),games:askGame,finish:()=>doIt('end'),edit,sound,model:(el,k)=>Stage3D.mount(el,k,s.low),
+  return {audience,remote:audience,low:s.low,mute:s.mute,frozen:!!s.frozen,level:s.vol/100,open,close,quiet,toast,persist,patch:send,reveal:()=>{if(clean)hide()},gameMinute:h*60+m+150,startAt:s.startAt,commit,exit:()=>go('home'),games:askGame,finish:()=>doIt('end'),edit,sound,model:(el,k)=>Stage3D.mount(el,k,s.low),
     markSeen:n=>{if(!audience&&!s.g.seen.includes(n))s.g.seen.push(n)}}
 }
 function render(){
@@ -233,7 +238,7 @@ function render(){
  const sameMode=!changed&&iframeKey===(s.g.mode+':'+s.p.part);
  iframeKey=s.g.mode+':'+s.p.part;
  drawRoot=$('#'+v);lastScroll=sameMode?drawRoot.scrollTop:0;
-  Shows.stop();Stage3D.clear();if(v!=='games')Games.release();if(v!=='games')Films.stop();if(s.low)cc.clearRect(0,0,width,height);
+  Shows.stop();if(v!=='shows')Cue814.release();Stage3D.clear();if(v!=='games')Games.release();if(v!=='games')Films.stop();if(s.low)cc.clearRect(0,0,width,height);
  if(changed){cc.clearRect(0,0,width,height);clean=false;document.body.classList.remove('clean');if(prior)$('#'+prior).replaceChildren();particles.length=0}
  document.body.dataset.view=v;document.body.classList.toggle('lite',s.low);
  document.body.classList.toggle('frozen',!!s.frozen);document.body.classList.toggle('black',s.black);
@@ -265,6 +270,7 @@ function go(v){
  sessionReady=true;
   if(s.v==='intro'&&v!=='intro'){waitingOpening=false;music.pause();s.introPlay=false;s.pos=v==='album'?music.currentTime:0}
  if(s.v==='games'&&v!=='games')Games.stop(s.g);
+ if(s.v==='shows'&&v!=='shows')Cue814.leave(s.p);
  if(s.v==='shows'&&v!=='shows'&&s.p.mode==='live'){s.p.elapsed+=Math.max(0,Date.now()-s.p.since);s.p.mode='pause';s.p.since=0}
  if(!s.startAt&&['intro','origin','shows','games'].includes(v))s.startAt=Date.now();
  quiet();s.v=v;if(v==='games')Games.enter(s.g);commit()
@@ -301,7 +307,7 @@ function freeze(black=false){
  close();if(s.frozen)return thaw();
  s.frozen=Date.now();s.black=black;
  if(s.introPlay){music.pause();s.pos=music.currentTime}
-  Films.hold();quiet();clean=false;document.body.classList.remove('clean');
+  Cue814.hold();Films.hold();quiet();clean=false;document.body.classList.remove('clean');
  document.body.classList.add('frozen');document.body.classList.toggle('black',black);
  $('#veil').hidden=false;$('#veilNote').innerHTML=btn('thaw',black?'退出黑屏 · Esc':'继续晚会 · Esc','action');sync()
 }
@@ -331,7 +337,7 @@ function welcome(remote=false){
  if(!remote)send('hello')
  const e=$('.welcomeSheep');if(!e)return;e.classList.add('hello');setTimeout(()=>e.classList.remove('hello'),1800)
 }
-function toggleSound(){s.mute=!s.mute;if(!s.mute&&!s.vol)s.vol=65;volume();top();sync();persist();toast(s.mute?'已静音':s.v==='shows'||s.v==='finale'?'本环节保持静音':'声音已开启')}
+function toggleSound(){s.mute=!s.mute;if(!s.mute&&!s.vol)s.vol=65;volume();top();sync();persist();toast(s.mute?'已静音':s.v==='finale'?'本环节保持静音':'声音已开启')}
 function hide(){close();clean=!clean;document.body.classList.toggle('clean',clean);if(s.v==='shows'||s.v==='games')render();if(clean)toast('按 Esc 或轻点空白处恢复操作栏')}
 function advance(){
  if(s.v==='intro'){if(s.introPlay)pause();else if(s.pos>=26.12)doIt('story');else play()}
@@ -357,6 +363,7 @@ function doIt(cmd){
  switch(a){
   case 'close':close();break;
   case 'desk':desk();break;
+  case 'prep':Prep814.panel(open);break;
   case 'toStep':seekStep(+n);break;
   case 'tapDrum':
     if(locked())break;
@@ -420,7 +427,7 @@ document.addEventListener('change',e=>{if(e.target.id==='seek'){e.target.blur();
 document.addEventListener('pointerdown',unlock,{passive:true});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-b]'))return;
- if(clean&&!audience&&!s.frozen){hide();return}
+ if(clean&&!audience&&!s.frozen){if(s.v==='shows'&&e.target.closest('.courtStage')&&Cue814.control(s.p,api(),'cover'))return;hide();return}
  const b=e.target.closest('[data-do]');if(b&&!b.disabled)doIt(b.dataset.do)
 });
 window.addEventListener('keydown',e=>{
@@ -429,6 +436,7 @@ window.addEventListener('keydown',e=>{
  if(audience)return;unlock();
  if(e.key===' '&&e.target.closest('button')&&e.target.matches(':focus-visible')&&e.target.closest('#games'))return;
  if(s.frozen){if(['escape','p','b'].includes(k))thaw();return}
+  if(s.v==='shows'&&!Shows.pending()&&(k==='k'||k==='r')&&Cue814.control(s.p,api(),k==='k'?'play':'again')){e.preventDefault();return}
   if(s.v==='games'&&(!clean||['k','j','z','r','n','d','l','i','arrowleft'].includes(k)||/^\d$/.test(k))&&Games.key(s.g,api(),k)){e.preventDefault();return}
  if(k==='escape'){if(clean)hide();else if(s.v==='album')doIt(s.pic?'album':'return');return}
  if(k==='t')return schedule();
