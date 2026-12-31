@@ -32,7 +32,8 @@
 #shows .actStage:has(.actProjection.on) :is(.actCopy,.actMargin){visibility:hidden}
 #shows .sh-stage>video,#shows .sh-stage audio{display:none!important}
 #shows .courtStage{background:#030305;isolation:isolate}
-#shows .courtStage img{object-fit:contain;opacity:1}
+#shows .courtStage img{object-fit:cover;opacity:1}
+@container (aspect-ratio < 3/2){#shows .courtStage img{object-fit:contain}}
 #shows .courtStage img+img{opacity:0;transition:opacity .32s ease-out;background:#030305}
 #shows .courtStage.inCourt img+img{opacity:1}
 #shows .courtStage .courtTouch{border:0;background:none;border-radius:0;cursor:pointer;z-index:4;transform:none}
