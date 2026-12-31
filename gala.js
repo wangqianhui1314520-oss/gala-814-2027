@@ -326,7 +326,8 @@ function askGame(){
  const rest=s.v==='shows'&&s.p.part===3;
  const left=Director814.remaining(s.g).length;
  const desc=left?'道具撤下，准备一朵软花。鼓停时，拿花的同学选一个号码。先看任务，需要朋友就邀请他们一起上场。':'本盘已经抽完，可以在号码盘放回暂缓签，或进入最后的猜词游戏。';
- open(rest?'舞台清空，准备好了吗？':'击鼓传花',`<p class="askBody">${desc}</p><div class="dialogActions">${btn('close','返回')}${btn('game','进入号码盘')}${left?btn('rulesGame','介绍玩法','action'):btn('quiz','表情猜词','action')}</div>`)
+ open(rest?'舞台清空，准备好了吗？':'击鼓传花',`<p class="askBody">${desc}</p><div class="dialogActions">${btn('close','返回')}${btn('game','进入号码盘')}${left?btn('rulesGame','介绍玩法','action'):btn('quiz','表情猜词','action')}</div>`);
+ deck.querySelector('[data-do=game]')?.focus();
 }
 function gameScene(mode){
  Games.stop(s.g);Director814.board(s.g);s.g.mode=mode;

@@ -74,7 +74,7 @@
       nodes.check.querySelector('strong').textContent=a.mode==='image'?'演出已结束，撤下布景？':'节目尚未播完，确定切场？';
       nodes.target.textContent='接下来 · '+data(p).nextTitle;
       nodes.check.querySelector('[data-sh-do=switch]').textContent='确认切场';
-      nodes.check.querySelector('button').focus();
+      nodes.check.querySelector('[data-sh-do=switch]').focus();
       return;
     }
     if (i >= 0 && p.mode === 'cue') {
@@ -210,7 +210,7 @@
         '</div>' +
         '<div class="sh-next"><span>接下来</span><div><strong>' + esc(d.nextTitle) + '</strong>' +
           '<p>' + esc(nextNote) + '</p></div></div>' +
-        '<button type="button" class="sh-go" data-sh-do="go">' + d.action + '<span> →</span></button>' +
+        '<button type="button" class="sh-go" data-sh-do="go" data-sh="go">' + d.action + '<span> →</span></button>' +
         '<div class="sh-row sh-foot"><span>' + (d.cue && Cue814.asset(p)?.src ? '点播放也会开始计时' : '仅手动切场') + '</span><span data-sh="total"></span></div>' +
         '<div class="sh-check" data-sh="check" hidden role="alertdialog" aria-label="确认切换节目">' +
           '<strong>结束当前计时并重新报幕？</strong><p data-sh="target"></p>' +
@@ -222,6 +222,7 @@
   let active = null;
   function render(root, p, api) {
     stop();
+    const doc = root.ownerDocument;
     const offset = root.querySelector?.('.sh-layout')?.scrollTop || 0;
     const d = data(p);
     root.innerHTML = api.audience ? stage(p, d, api) : controls(p, d, api);
@@ -238,7 +239,7 @@
         nodes.check.hidden = false;
         nodes.check.querySelector('strong').textContent = '结束当前计时并重新报幕？';
         nodes.target.textContent = '第 ' + pad(i+1) + ' 项 · ' + nameOf(item, i);
-        nodes.check.querySelector('button').focus();
+        nodes.check.querySelector('[data-sh-do=switch]').focus();
         return;
       }
       gotoPart(p, 0, i);
@@ -247,7 +248,14 @@
     function cancel() {
       active.pending = null;
       nodes.check.hidden = true;
-      nodes.pick?.focus({ preventScroll: true });
+      nodes.go?.focus({ preventScroll: true });
+    }
+    function decide() {
+      const pend = active.pending;
+      if (!pend) return;
+      active.pending = null;
+      if (pend.end) advance(p, api, true);
+      else jump(pend.i, true);
     }
     function change(e) {
       if (e.target !== nodes.pick || api.audience || active.pending) return;
@@ -256,9 +264,14 @@
       jump(i);
     }
     function keydown(e) {
-      if (active.pending && e.key === 'Escape') {
-        e.stopPropagation(); e.preventDefault(); cancel();
-      } else if (e.key === ' ' && e.target.closest('button')) e.stopPropagation();
+      if (e.key === ' ' && e.target.closest('button')) e.stopPropagation();
+    }
+    function keys(e) {
+      if (!active?.pending) return;
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); cancel(); return; }
+      if ((e.key === ' ' || e.key === 'Enter') && !e.target?.closest?.('button[data-sh-do]')) {
+        e.stopPropagation(); e.preventDefault(); decide(); return;
+      }
     }
     function click(e) {
       const button = e.target.closest('[data-sh-do]');
@@ -266,10 +279,7 @@
       if (!key || api.audience) return;
       if (active.pending) {
         if (key === 'cancel') cancel();
-        else if (key === 'switch') {
-          if(active.pending.end){active.pending=null;advance(p,api,true)}
-          else jump(active.pending.i, true);
-        }
+        else if (key === 'switch') decide();
         return;
       }
       if (Cue814.control(p,api,key)) return;
@@ -286,8 +296,9 @@
       root.addEventListener('click', click);
       root.addEventListener('change', change);
       root.addEventListener('keydown', keydown);
+      doc.addEventListener('keydown', keys, true);
     }
-    active = { root, nodes, click, change, keydown, duration: d.duration };
+    active = { root, doc, nodes, click, change, keydown, keys, duration: d.duration };
     tick(root, p, api);
   }
 
@@ -319,6 +330,7 @@
     active.root.removeEventListener('click', active.click);
     active.root.removeEventListener('change', active.change);
     active.root.removeEventListener('keydown', active.keydown);
+    active.doc?.removeEventListener('keydown', active.keys, true);
     active = null;
   }
 
