@@ -234,10 +234,12 @@ function control(p,api,key){
  if(api.remote||api.frozen||!['play','again','only','stopTrack','cover'].includes(key))return false;
  const a=asset(p),v=state(p);
  if(!a)return false;
+ const wasCue=p.mode==='cue';
+ const started=()=>{if(wasCue&&p.mode==='live')api.autoFull?.()};
  if(a.mode==='image'&&['cover','play'].includes(key)){
   if(['plain','black'].includes(p.style)){p.style='still';api.commit();return true}
   if(p.mode==='cue'){p.mode='live';p.since=Date.now()}
-  v.court=!v.court;api.commit();return true
+  v.court=!v.court;api.commit();started();return true
  }
  if(!a.src||key==='cover')return false;
  let repaint=false;
@@ -259,7 +261,7 @@ function control(p,api,key){
  }
  if(repaint||!current)api.commit();
  else {apply(current);push(current,true);api.persist()}
- return true
+ started();return true
 }
 function tick(){if(current&&!current.api.remote&&current.v.phase==='playing')push(current)}
 window.Cue814={state,buttons,asset,control,volume,tick,mount,hold,leave,release,received};

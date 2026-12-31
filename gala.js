@@ -16,7 +16,7 @@ const key=channelKey();
 const pad=n=>String(n).padStart(2,'0');
 const label={home:'主舞台',intro:'音乐开场',origin:'元旦溯源',shows:'节目表演',games:'互动游戏',finale:'新年祝福',album:'全员画卷'};
 const make=()=>({v:'home',p:Shows.init(),g:Games.init(),story:0,pic:0,flip:false,photo:false,pose:false,mute:false,vol:75,drum:135,returnV:'home',low:matchMedia('(prefers-reduced-motion:reduce)').matches,start:'19:00',startAt:0,introPlay:false,pos:0,since:0,frozen:0,black:false});
-let s=make(),saved,screenWin=null,friend=false,notifyT,ctx,master,last='',clean=false,drawRoot,sessionReady=false,savedOK=true,iframeKey='',lastScroll=0;
+let s=make(),saved,screenWin=null,friend=false,notifyT,ctx,master,last='',clean=false,drawRoot,sessionReady=false,savedOK=true,iframeKey='',lastScroll=0,autoFullHint=false;
 const old=()=>{try{return JSON.parse(localStorage.getItem(store))}catch{return null}};
 if(!audience){
  saved=old();
@@ -230,7 +230,7 @@ function confirm(text,body,action,yes){
 }
 function api(){
  const [h,m]=s.start.split(':').map(Number);
-  return {audience,remote:audience,low:s.low,mute:s.mute,frozen:!!s.frozen,level:s.vol/100,open,close,quiet,toast,persist,patch:send,reveal:()=>{if(clean)hide()},gameMinute:h*60+m+150,startAt:s.startAt,commit,exit:()=>go('home'),games:askGame,finish:()=>doIt('end'),edit,sound,model:(el,k)=>Stage3D.mount(el,k,s.low),
+  return {audience,remote:audience,low:s.low,mute:s.mute,frozen:!!s.frozen,level:s.vol/100,open,close,quiet,toast,persist,patch:send,reveal:()=>{if(clean)hide()},autoFull,gameMinute:h*60+m+150,startAt:s.startAt,commit,exit:()=>go('home'),games:askGame,finish:()=>doIt('end'),edit,sound,model:(el,k)=>Stage3D.mount(el,k,s.low),
     markSeen:n=>{if(!audience&&!s.g.seen.includes(n))s.g.seen.push(n)}}
 }
 function render(){
@@ -246,7 +246,7 @@ function render(){
  $$('.layer').forEach(x=>x.hidden=x!==drawRoot);
  volume();top();
  if(v==='games')Games.render(drawRoot,s.g,{...api(),audience:audience||clean});
-  else if(v==='shows')Shows.render(drawRoot,s.p,{...api(),audience:audience||clean});
+  else if(v==='shows')Shows.render(drawRoot,s.p,{...api(),audience:audience||clean,clean});
  else {
   drawRoot.innerHTML=Paint[v](s);
   if(v==='home'){
@@ -266,6 +266,7 @@ function render(){
 function commit(){if(audience)return;render();sync();persist()}
 function go(v){
  close();
+ if(clean){clean=false;document.body.classList.remove('clean')}
  if(v!=='album'&&!(lobbyAlbum()&&v==='home'))saved=null;
  sessionReady=true;
   if(s.v==='intro'&&v!=='intro'){waitingOpening=false;music.pause();s.introPlay=false;s.pos=v==='album'?music.currentTime:0}
@@ -339,12 +340,17 @@ function welcome(remote=false){
  const e=$('.welcomeSheep');if(!e)return;e.classList.add('hello');setTimeout(()=>e.classList.remove('hello'),1800)
 }
 function toggleSound(){s.mute=!s.mute;if(!s.mute&&!s.vol)s.vol=65;volume();top();sync();persist();toast(s.mute?'已静音':s.v==='finale'?'本环节保持静音':'声音已开启')}
-function hide(){close();clean=!clean;document.body.classList.toggle('clean',clean);if(s.v==='shows'||s.v==='games')render();if(clean)toast('按 Esc 或轻点空白处恢复操作栏')}
+function hide(silent){close();clean=!clean;document.body.classList.toggle('clean',clean);if(s.v==='shows'||s.v==='games')render();if(clean&&!silent)toast('按 Esc 或轻点空白处恢复操作栏')}
+function autoFull(){
+ if(audience||s.frozen||clean||s.v!=='shows'||s.p.part!==0||s.p.mode!=='live')return;
+ hide(true);
+ if(!autoFullHint){autoFullHint=true;toast('节目已开演 · 全屏展示中，按 Esc 或轻点画面恢复操作栏')}
+}
 function advance(){
  if(s.v==='intro'){if(s.introPlay)pause();else if(s.pos>=26.12)doIt('story');else play()}
  else if(s.v==='home')start();
   else if(s.v==='origin'){if(s.story<Paint.storyCount-1){s.story++;commit();sound('bell')}else part(0)}
- else if(s.v==='shows')Shows.advance(s.p,api());
+ else if(s.v==='shows'){if(clean)hide(true);Shows.advance(s.p,api())}
  else if(s.v==='games')Games.advance(s.g,api());
  else if(s.v==='finale')doIt(s.photo?'pose':'photo');
  else if(s.v==='album')doIt(s.pic?'picNext':'flip')
@@ -478,7 +484,7 @@ function dust(t,d){
 }
 function tick(){
  if(!drawRoot||s.frozen)return;
- if(s.v==='shows')Shows.tick(drawRoot,s.p,{...api(),audience:audience||clean});
+ if(s.v==='shows')Shows.tick(drawRoot,s.p,{...api(),audience:audience||clean,clean});
   else if(s.v==='games')Games.tick(drawRoot,s.g,api())
 }
 function loop(t){

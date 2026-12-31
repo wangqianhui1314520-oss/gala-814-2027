@@ -79,11 +79,13 @@
     }
     if (i >= 0 && p.mode === 'cue') {
       p.mode = 'live'; p.since = Date.now();
-    } else {
-      const next = nextItem(p, i);
-      if (next < 0) gotoPart(p, 3, i);
-      else gotoPart(p, 0, next);
+      api.commit();
+      api.autoFull?.();
+      return;
     }
+    const next = nextItem(p, i);
+    if (next < 0) gotoPart(p, 3, i);
+    else gotoPart(p, 0, next);
     api.commit();
   }
 
@@ -226,6 +228,7 @@
     const offset = root.querySelector?.('.sh-layout')?.scrollTop || 0;
     const d = data(p);
     root.innerHTML = api.audience ? stage(p, d, api) : controls(p, d, api);
+    if (api.clean) root.insertAdjacentHTML('beforeend', '<div class="sh-hud" data-sh="hud"></div>');
     Cue814.mount(root,p,api);
     if (!api.audience && offset) root.querySelector('.sh-layout').scrollTop = offset;
     const nodes = Object.create(null);
@@ -298,7 +301,7 @@
       root.addEventListener('keydown', keydown);
       doc.addEventListener('keydown', keys, true);
     }
-    active = { root, doc, nodes, click, change, keydown, keys, duration: d.duration };
+    active = { root, doc, nodes, click, change, keydown, keys, duration: d.duration, hudAt: Date.now() };
     tick(root, p, api);
   }
 
@@ -306,7 +309,7 @@
     if (!active || active.root !== root) return;
     Cue814.tick();
     const { duration, nodes } = active;
-    if (api.audience && !nodes.public) return;
+    if (api.audience && !nodes.public && !nodes.hud) return;
     const now = Date.now();
     const seconds = Math.floor(spent(p, now) / 1000);
     const left = duration - seconds;
@@ -314,6 +317,10 @@
     if (active.second === seconds && active.total === total) return;
     active.second = seconds;
     active.total = total;
+    if (nodes.hud) {
+      nodes.hud.textContent = (left > 0 ? '剩余 ' + clock(left) : '已超时 ' + clock(-left)) + ' · 下一场 ' + data(p).nextTitle;
+      if (now - active.hudAt > 5000) nodes.hud.classList.add('sh-hud-off');
+    }
     if (nodes.public) nodes.public.textContent = left > 0 ? clock(left) : '即将继续';
     if (!nodes.remain) return;
     const warn = left > 0 && p.mode !== 'cue' && left <= Math.min(60, Math.ceil(duration / 4));
