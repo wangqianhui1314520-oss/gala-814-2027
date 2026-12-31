@@ -434,7 +434,7 @@ document.addEventListener('change',e=>{if(e.target.id==='seek'){e.target.blur();
 document.addEventListener('pointerdown',unlock,{passive:true});
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-b]'))return;
- if(clean&&!audience&&!s.frozen){if(s.v==='shows'&&e.target.closest('.courtStage')&&Cue814.control(s.p,api(),'cover'))return;hide();return}
+ if(clean&&!audience&&!s.frozen){if(e.target.closest('button'))return;if(s.v==='shows'&&e.target.closest('.courtStage')&&Cue814.control(s.p,api(),'cover'))return;hide();return}
  const b=e.target.closest('[data-do]');if(b&&!b.disabled)doIt(b.dataset.do)
 });
 window.addEventListener('keydown',e=>{
