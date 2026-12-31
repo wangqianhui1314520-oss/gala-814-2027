@@ -108,7 +108,7 @@
     const nextTitle = next ? nameOf(next, i) : rest ? '击鼓传花 · 表情猜词' : '撤台换场';
     const cue = p.mode === 'cue';
     const action = empty ? '进入换场' : rest ? '舞台已清空' :
-      Cue814.asset(p)?.mode==='image' && !Cue814.state(p).court && !['black','plain'].includes(p.style) ? '切换公堂，开始表演' : cue ? (Cue814.asset(p)?.src?'只开始计时':'确认开演') :
+      Cue814.asset(p)?.mode==='image' && !Cue814.state(p).court && !['black','plain'].includes(p.style) ? '切换公堂，开始表演' : cue ? (Cue814.asset(p)?.src?'只开演':'确认开演') :
       next ? '结束，报幕下一项' : '结束，进入撤台换场';
     return { rest, empty, idx, item, count, next, title, actor, nextTitle, action, cue,
       duration: rest ? 600 : Math.max(1, Math.round((+item?.mins || 6) * 60)) };
@@ -148,8 +148,7 @@
       '<div class="sh-plaque">' + (d.cue && d.idx>=0 ? '<span class="cueSheep">' + Paint.face(d.idx%5) + '</span>' : '') + motif +
         '<div class="sh-kicker">' + (d.rest || d.empty ? '814 晚会' : parts[p.part]) + '　·　' + heading + '</div>' +
         '<div class="sh-title" style="--sh-size:' + font + 'cqw">' + esc(title) + '</div>' +
-        (d.rest ? '<div class="sh-public-time" data-sh="public"></div>' :
-          d.actor ? '<div class="sh-actor" style="--sh-cast:' + Math.min(2.7,125 / d.actor.length) + 'cqw">' + esc(d.actor) + '</div>' : '') +
+        (d.actor ? '<div class="sh-actor" style="--sh-cast:' + Math.min(2.7,125 / d.actor.length) + 'cqw">' + esc(d.actor) + '</div>' : '') +
         '<i class="sh-underline"></i></div>';
 
     return '<div class="sh-stage' + (motion ? ' sh-motion' : '') + (open ? ' sh-open' : '') +
@@ -180,8 +179,8 @@
   function controls(p, d, api) {
     const order = runningOrder(p, d);
     const state = d.empty ? '等待编排' : d.cue ? (d.rest ? '待开始' : '候场报幕') :
-      p.mode === 'pause' ? '计时暂停' : d.rest ? '倒计时' : '演出中';
-    const status = p.style === 'plain' || p.style === 'black' ? (Cue814.asset(p)?.src?'布景已隐藏，音频仍可点播':'已隐藏报幕与倒计时') :
+      p.mode === 'pause' ? '已暂停' : d.rest ? '换场中' : '演出中';
+    const status = p.style === 'plain' || p.style === 'black' ? (Cue814.asset(p)?.src?'布景已隐藏，音频仍可点播':'已隐藏报幕') :
       api.low && p.style === 'motion' ? '轻量模式 · 静态布景' : Cue814.asset(p)?.src ? 'K 播放 / 暂停　R 重播' :
         Cue814.asset(p)?.mode==='image' ? 'K 切换布景' : '现场表演';
     const nextNote = d.next ? [d.next.actor, d.next.mins + ' 分钟'].filter(Boolean).join(' · ') :
@@ -203,19 +202,12 @@
           '<h2>' + esc(d.title) + '</h2>' +
           '<p>' + (d.empty ? '编辑节目单添加节目，或跳过本场。' : d.rest ? '撤道具，备好软花。等大家就座再开始。' :
             esc(d.actor || '未填写表演者')) + '</p></div>' +
-        '<div class="sh-timer"' + (d.empty ? ' hidden' : '') + '>' +
-          '<div class="sh-row"><span data-sh="label">剩余</span><span>计划 ' + clock(d.duration) + '</span></div>' +
-          '<div class="sh-row"><b data-sh="remain"></b>' +
-            (d.cue ? '' : '<button type="button" data-sh-do="pause" title="计时暂停时，正在播放的素材也会暂停">' +
-              (Cue814.state(p).phase==='playing'?(p.mode==='pause'?'继续演出':'暂停演出'):(p.mode === 'pause' ? '继续计时' : '暂停计时')) + '</button>') + '</div>' +
-          '<div class="sh-track"><i data-sh="progress"></i></div>' +
-        '</div>' +
         '<div class="sh-next"><span>接下来</span><div><strong>' + esc(d.nextTitle) + '</strong>' +
           '<p>' + esc(nextNote) + '</p></div></div>' +
         '<button type="button" class="sh-go" data-sh-do="go" data-sh="go">' + d.action + '<span> →</span></button>' +
-        '<div class="sh-row sh-foot"><span>' + (d.cue && Cue814.asset(p)?.src ? '点播放也会开始计时' : '仅手动切场') + '</span><span data-sh="total"></span></div>' +
+        '<div class="sh-row sh-foot"><span>' + (d.cue && Cue814.asset(p)?.src ? '点播放也会开演' : '仅手动切场') + '</span></div>' +
         '<div class="sh-check" data-sh="check" hidden role="alertdialog" aria-label="确认切换节目">' +
-          '<strong>结束当前计时并重新报幕？</strong><p data-sh="target"></p>' +
+          '<strong>结束当前演出并重新报幕？</strong><p data-sh="target"></p>' +
           '<div><button type="button" data-sh-do="cancel">保留当前</button>' +
           '<button type="button" data-sh-do="switch">确认报幕</button></div></div>' +
       '</section></div></div>';
@@ -240,7 +232,7 @@
         active.pending = { i };
         nodes.check.querySelector('[data-sh-do=switch]').textContent='确认报幕';
         nodes.check.hidden = false;
-        nodes.check.querySelector('strong').textContent = '结束当前计时并重新报幕？';
+        nodes.check.querySelector('strong').textContent = '结束当前演出并重新报幕？';
         nodes.target.textContent = '第 ' + pad(i+1) + ' 项 · ' + nameOf(item, i);
         nodes.check.querySelector('[data-sh-do=switch]').focus();
         return;
@@ -308,28 +300,10 @@
   function tick(root, p, api) {
     if (!active || active.root !== root) return;
     Cue814.tick();
-    const { duration, nodes } = active;
-    if (api.audience && !nodes.public && !nodes.hud) return;
-    const now = Date.now();
-    const seconds = Math.floor(spent(p, now) / 1000);
-    const left = duration - seconds;
-    const total = api.startAt ? Math.floor((now - api.startAt) / 1000) : 0;
-    if (active.second === seconds && active.total === total) return;
-    active.second = seconds;
-    active.total = total;
-    if (nodes.hud) {
-      nodes.hud.textContent = (left > 0 ? '剩余 ' + clock(left) : '已超时 ' + clock(-left)) + ' · 下一场 ' + data(p).nextTitle;
-      if (now - active.hudAt > 5000) nodes.hud.classList.add('sh-hud-off');
-    }
-    if (nodes.public) nodes.public.textContent = left > 0 ? clock(left) : '即将继续';
-    if (!nodes.remain) return;
-    const warn = left > 0 && p.mode !== 'cue' && left <= Math.min(60, Math.ceil(duration / 4));
-    nodes.label.textContent = warn ? '即将结束 · 准备切场' : left > 0 ? '剩余时间' : '已超时 · 等待切场';
-    nodes.remain.textContent = (left <= 0 ? '+' : '') + clock(Math.abs(left));
-    nodes.remain.parentElement.parentElement.classList.toggle('sh-over', left <= 0);
-    nodes.remain.parentElement.parentElement.classList.toggle('sh-warn', warn);
-    nodes.progress.style.width = Math.min(100, seconds * 100 / duration) + '%';
-    nodes.total.textContent = api.startAt ? '全场已用 ' + clock(total) : '';
+    const { nodes } = active;
+    if (!nodes.hud) return;
+    nodes.hud.textContent = '下一场 ' + data(p).nextTitle;
+    if (Date.now() - active.hudAt > 5000) nodes.hud.classList.add('sh-hud-off');
   }
 
   function stop() {
